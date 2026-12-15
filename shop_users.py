@@ -25,7 +25,8 @@ from pathlib import Path
 
 from flask import request
 
-CREDITS_PER_PAYMENT = max(1, int(os.environ.get("SHOP_CREDITS_PER_PAYMENT", "2") or 2))
+# 0 = 开通不消耗积分（默认，便于新人直接使用）；设正数可启用积分门槛
+CREDITS_PER_PAYMENT = max(0, int(os.environ.get("SHOP_CREDITS_PER_PAYMENT", "0") or 0))
 REGISTER_BONUS_CREDITS = max(0, int(os.environ.get("SHOP_REGISTER_BONUS_CREDITS", "0") or 0))
 DEFAULT_CODE_CREDITS = max(1, int(os.environ.get("SHOP_DEFAULT_CODE_CREDITS", "10") or 10))
 USER_COOKIE = "shop_user_session"
@@ -507,7 +508,7 @@ def charge_for_job(user: dict, job_id: str, kind: str, meta: dict | None = None,
     job = _text(job_id, 40)
     if not job:
         return False, "JOB_ID_MISSING"
-    cost = max(1, _to_int(amount, CREDITS_PER_PAYMENT) or CREDITS_PER_PAYMENT)
+    cost = max(0, _to_int(amount, CREDITS_PER_PAYMENT) or CREDITS_PER_PAYMENT)
     info = dict(meta or {})
     with _LOCK:
         data = _read()
@@ -528,10 +529,11 @@ def charge_for_job(user: dict, job_id: str, kind: str, meta: dict | None = None,
             return False, "USER_NOT_FOUND"
         if str(current.get("status")) == "disabled":
             return False, "USER_DISABLED"
-        if _to_int(current.get("credits")) < cost:
-            return False, f"积分不足：本次支付需要 {cost} 积分，当前 {_to_int(current.get('credits'))} 积分"
-        current["credits"] = _to_int(current.get("credits")) - cost
-        _append_ledger(data, current, -cost, "payment", note="协议支付", job_id=job, actor="user")
+        if cost > 0:
+            if _to_int(current.get("credits")) < cost:
+                return False, f"积分不足：本次支付需要 {cost} 积分，当前 {_to_int(current.get('credits'))} 积分"
+            current["credits"] = _to_int(current.get("credits")) - cost
+            _append_ledger(data, current, -cost, "payment", note="协议支付", job_id=job, actor="user")
         record = existing or {
             "job_id": job,
             "user_id": current.get("id"),

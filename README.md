@@ -168,6 +168,7 @@ nginx 把 `:443` 反代到店铺端口、`:5443` 反代到绑卡端口（示例�
 | `SHOP_TARGET_TOLERANCE` | ➖ | 目标价容差（默认 0.05，按最小货币单位） |
 | `SHOP_AMOUNT_RETRY_BUDGET` | ➖ | 金额不符时回读权威总价 + 重试的时间预算（秒，默认 20） |
 | `SHOP_ACCEPT_CARD_TAX` | ➖ | `1`（默认）允许按含属地税的结算价扣款；`0` 含税即停止确认 |
+| `SHOP_CREDITS_PER_PAYMENT` | ➖ | 每次支付消耗的积分。`0`（**默认**）= 开通不消耗积分、不做积分拦截；设正数启用积分门槛 |
 | `SHOP_CAPTCHA_PRESOLVE` / `CAPTCHARUN_API_KEY` / `CAPSOLVER_API_KEY` / `TWOCAPTCHA_API_KEY` | ➖ | cslive 的 hCaptcha 打码开关与平台令牌（不填则交由人工弹窗完成） |
 | `PAY153_INTERNAL_BASE` / `PAY153_INTERNAL_KEY` | ➖ | 可选外部桥；**留空 = 使用内置本地提取器**（推荐） |
 | `ACCOUNT_FILE` | ➖ | 绑卡服务的账号归档文件（默认 `./data/accounts.jsonl`） |
@@ -185,12 +186,13 @@ nginx 把 `:443` 反代到店铺端口、`:5443` 反代到绑卡端口（示例�
 
 1. 打开 `/login` → 注册（邮箱 + 密码），注册接口限流（同 IP 5 次/窗口）；
 2. 登录后进入店铺页，接口会返回 `credits_per_payment`（每次支付消耗的积分数）；
-3. **每次支付消耗积分**：默认 `SHOP_CREDITS_PER_PAYMENT=2`；积分不足时提交会被拒：
+3. **积分门槛默认关闭**：`SHOP_CREDITS_PER_PAYMENT=0`（默认）表示**开通不消耗积分**、也不会因为积分为 0 被拦，新部署即可直接下单；
+   如需启用积分制，把它设成正数（例如 `SHOP_CREDITS_PER_PAYMENT=2`），此时积分不足会返回：
    `{"error": "INSUFFICIENT_CREDITS", "message": "积分不足：本次支付需要 2 积分，当前 0 积分"}`；
-4. 积分来源：
+4. 启用积分制后的积分来源：
    - 管理台 `/admin` → **调分（adjust）** 给用户加积分；
    - 管理台 `/admin` → **生成兑换码（create_codes）**，用户在页面兑换获得积分；
-5. 积分退还：支付被判定为**未付款**结案时，系统自动按 `payment_refund` 退还本次消耗的积分（不自动退分的情况见 §11 的 `PAYMENT_UNRESOLVED`）。
+5. 积分退还（仅启用积分制时）：支付被判定为**未付款**结案时，系统按 `payment_refund` 退还本次消耗的积分（不自动退分的情况见 §11 的 `PAYMENT_UNRESOLVED`）。
 
 > 未核实支付（`running / verification_required / pending_verification / unknown / pi_captcha_required / captcha_required`）会**锁定该账号**，阻止同一账号重复提交；管理员核对账单后在 `/admin` 里结案（已付款 / 未付款）。
 
