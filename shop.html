@@ -254,7 +254,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
           <option value="PH">菲律宾 · 低价区</option>
           <option value="US">美国 · 全链路美国出口（cslive）</option>
           <option value="EG">埃及 · 埃及出口</option>
-          <option value="CL" data-target="86365" data-sticker="" data-us="" data-eg="">智利 · CLP（cslive / Pro 5x）</option>
+          <option value="CL" data-target="86365" data-sticker="" data-us="" data-eg="">智利 · CLP（cslive）</option>
         </select>
       </div>
     </div>
@@ -267,9 +267,9 @@ button:disabled { opacity: .55; cursor: not-allowed; }
           —— 那里会先算差价，再绑卡付款。
         </div>
         <select id="plan">
-          <option value="plus" data-cl="" data-target="982.14" data-sticker="1100.00" data-us="20.00" data-eg="877.18">ChatGPT Plus</option>
+          <option value="plus" data-cl="16798" data-target="982.14" data-sticker="1100.00" data-us="20.00" data-eg="877.18">ChatGPT Plus</option>
           <option value="pro5x" data-cl="86365" data-target="5794.64" data-sticker="6490.00" data-us="100.00" data-eg="4736.84">ChatGPT Pro 5x</option>
-          <option value="pro20x" data-cl="" data-target="8919.64" data-sticker="9990.00" data-us="200.00" data-eg="8771.92">ChatGPT Pro 20x</option>
+          <option value="pro20x" data-cl="168059" data-target="8919.64" data-sticker="9990.00" data-us="200.00" data-eg="8771.92">ChatGPT Pro 20x</option>
         </select>
       </div>
       <div>
@@ -754,7 +754,7 @@ function paintPrice() {
     $("price").textContent = clPrice ? `CLP ${money(clPrice)}` : "CLP（未配置）";
     $("priceHint").textContent = clPrice
       ? `智利区：全程智利出口，走 cslive；填俄勒冈免税地址后金额应回到 CLP ${money(clPrice)}（零小数币种）。`
-      : "智利区：该套餐还没配置价格，请联系管理员（目前只配了 Pro 5x）。";
+      : "智利区：该套餐未配置价格，请联系管理员。";
   } else if (region === "EG") {
     $("price").textContent = `EGP ${money(meta.egTarget)}`;
     $("priceHint").textContent = `埃及区：全程埃及出口；填俄勒冈免税地址后金额应回到 EGP ${money(meta.egTarget)}（允许极小幅浮动）。`;

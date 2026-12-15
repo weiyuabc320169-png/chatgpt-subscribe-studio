@@ -92,8 +92,8 @@ PLAN_TARGETS_BY_REGION = {
     },
     "CL": {
         "pro5x": _env_target("SHOP_TARGET_CL_PRO5X", 86365.0),
-        "plus": _env_target_opt("SHOP_TARGET_CL_PLUS"),
-        "pro20x": _env_target_opt("SHOP_TARGET_CL_PRO20X"),
+        "plus": _env_target("SHOP_TARGET_CL_PLUS", 16798.0),
+        "pro20x": _env_target("SHOP_TARGET_CL_PRO20X", 168059.0),
     },
 }
 PLAN_TARGETS = PLAN_TARGETS_BY_REGION["PH"]

@@ -259,7 +259,7 @@ systemctl restart protocol-shop
 |---|---|---|---|---|
 | PH | 12% | 982.14 PHP | 5,794.64 PHP | 8,919.64 PHP |
 | EG | 14% | 877.18 EGP | 4,736.84 EGP | **8,771.92 EGP** |
-| CL | 19% | —（未配置） | 86,365 CLP | —（未配置） |
+| CL | 19% | 16,798 CLP | 86,365 CLP | 168,059 CLP |
 | US | 0% | 20.00 USD | 100.00 USD | 200.00 USD |
 
 - 覆盖方式：`.env` 中 `SHOP_TARGET_<REGION>_<PLAN>=<值>`（未配置的地区/套餐需先补代码默认值）。
