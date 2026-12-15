@@ -1,0 +1,16 @@
+[Unit]
+Description=Protocol shop
+After=network.target
+
+[Service]
+User=protocolshop
+Group=protocolshop
+UMask=0077
+WorkingDirectory=/opt/protocol-card-binding
+EnvironmentFile=/opt/protocol-card-binding/.env
+ExecStart=/opt/protocol-card-binding/.venv/bin/gunicorn -b 127.0.0.1:5088 -w 1 --threads 8 --timeout 300 app:app
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

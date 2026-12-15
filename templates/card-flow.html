@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN" data-api-base="{{ request.script_root }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>批量绑卡、提链与协议支付</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='card-flow.css', v='36') }}">
+  <!-- card-flow.js cache: v=58 -->
+  <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+<main class="shell batch-shell">
+  <section class="hero">
+    <span class="eyebrow">ONE CARD / MULTI AT / UNIFIED PAYMENT</span>
+    <h1>批量绑卡、提链与协议支付</h1>
+    <p>支持三种模式：<b>只提链</b>（不加载卡）、<b>仅绑卡并提链</b>、或完整协议支付。只提链只需 AT + 双代理池。</p>
+  </section>
+
+  <section class="card batch-card">
+    <div class="steps batch-steps">
+      <span id="stepCard" class="active">1 卡片（可选）</span>
+      <span id="stepAt">2 输入多个 AT</span>
+      <span id="stepBind">3 批量绑卡</span>
+      <span id="stepLink">4 批量提链</span>
+      <span id="stepPay">5 协议支付（可选）</span>
+    </div>
+
+    <section class="batch-section">
+      <div class="section-title">
+        <div><b>卡片信息</b><small>只提链可不填；绑卡/协议支付时才需要加载 Stripe 输入框</small></div>
+        <span class="tag">CARD OPTIONAL</span>
+      </div>
+      <div class="card-fields-grid">
+        <label class="card-field card-number-field">
+          <span>&#21345;&#21495;</span>
+          <div id="cardNumberElement" class="card-field-box"></div>
+        </label>
+        <label class="card-field">
+          <span>&#26377;&#25928;&#26399;</span>
+          <div id="cardExpiryElement" class="card-field-box"></div>
+        </label>
+        <label class="card-field">
+          <span>CVC</span>
+          <div id="cardCvcElement" class="card-field-box"></div>
+        </label>
+      </div>
+      <div id="cardReady" class="inline-state">请先填写 AT 和代理池，再加载安全卡片输入框</div>
+      <button id="loadCardButton" class="secondary load-card-button" type="button" disabled>&#21152;&#36733;&#23433;&#20840;&#21345;&#29255;&#36755;&#20837;&#26694;</button>
+    </section>
+
+    <section class="batch-section">
+      <div class="section-title at-section-title">
+        <div><b>AT &#21015;&#34920;</b><small>&#27599;&#20010;&#36755;&#20837;&#26694;&#25903;&#25345;&#21407;&#22987; AT &#25110;&#21253;&#21547; accessToken &#30340; JSON</small></div>
+        <div class="at-title-actions">
+          <span id="atCount" class="tag">1 AT</span>
+          <input id="atFileInput" type="file" accept=".txt,.json,.jsonl,.csv,text/plain,application/json,text/csv" hidden>
+          <button id="importAtButton" class="secondary small import-at-button" type="button">&#8679; &#23548;&#20837;&#25991;&#20214;</button>
+          <button id="addAtButton" class="secondary small add-at-button" type="button">&#65291; &#28155;&#21152; AT</button>
+        </div>
+      </div>
+      <div id="atList" class="at-list"></div>
+    </section>
+
+    <section class="batch-section proxy-pool-section">
+      <div class="section-title">
+        <div><b>双代理池 + Checkout 国家</b><small>可固定菲律宾短链（PH/PHP），代理池 1/2 由你自填</small></div>
+        <span class="tag" id="checkoutCountryTag">CHECKOUT AUTO</span>
+      </div>
+      <div class="checkout-country-row">
+        <label class="checkout-country-control">
+          <span>Checkout 国家</span>
+          <select id="checkoutCountry" title="固定 PH 生成菲律宾短链（PHP）；AUTO 则账单跟随代理出口">
+            <option value="AUTO">AUTO · 跟随代理出口（默认）</option>
+            <option value="PH">PH · 菲律宾短链 / PHP</option>
+            <option value="US">US · 美国 / USD</option>
+            <option value="TR">TR · 土耳其 / TRY</option>
+            <option value="GB">GB · 英国 / GBP</option>
+            <option value="SG">SG · 新加坡 / SGD</option>
+            <option value="JP">JP · 日本 / JPY</option>
+          </select>
+        </label>
+        <div id="checkoutCountryHint" class="checkout-country-hint">
+          选 <b>PH</b>：建单国家=PH、货币=PHP（菲律宾短链风格）。代理池 1/2 可随意填写，但 OpenAI 仍建议出口尽量接近账单国，否则可能 400。
+        </div>
+      </div>
+      <div class="dual-proxy-grid">
+        <div class="proxy-pool-card">
+          <div class="proxy-pool-head"><b>代理池 1</b><span id="bindProxyCount" class="tag">0 PROXY</span></div>
+          <small>绑卡 + 创建 Checkout 使用的入口代理（固定 PH 时可不强制 US）</small>
+          <textarea id="bindProxyPool" class="proxy-pool-input" spellcheck="false" autocomplete="off" placeholder="bind/create proxy&#10;host:port:user-region-PH-sid-xxx:pass&#10;socks5://user:pass@host:port"></textarea>
+        </div>
+        <div class="proxy-pool-card">
+          <div class="proxy-pool-head"><b>代理池 2</b><span id="promoProxyCount" class="tag">0 PROXY</span></div>
+          <small>优惠 update / 提链出口（固定国家时不再强制 TR）</small>
+          <textarea id="promoProxyPool" class="proxy-pool-input" spellcheck="false" autocomplete="off" placeholder="promo proxy&#10;host:port:user-region-TR-sid-xxx:pass&#10;socks5://user:pass@host:port"></textarea>
+        </div>
+      </div>
+      <div class="proxy-pool-note">代理池 1 与 2 可以填同一条代理。绑卡分片随出口：US→LLC，TR/欧区→IE。Checkout 国家可另选 PH 等；账单国与出口不一致时 OpenAI 仍可能 400。</div>
+    </section>
+
+    <div class="action-row action-row-main">
+      <label class="concurrency-control"><span>并发数</span><input id="batchConcurrency" type="number" min="1" max="200" value="200" inputmode="numeric"></label>
+      <div class="action-buttons action-buttons-4">
+        <button id="extractOnlyButton" class="secondary extract-only-button" type="button" disabled title="不加载卡、不绑卡，仅用 AT + 代理池提取 Checkout 付款链接">只提链</button>
+        <button id="linkOnlyButton" class="secondary link-only-button" type="button" disabled title="绑卡 + 设默认 + 提取 Checkout 链接，不触发协议支付">仅绑卡并提链</button>
+        <button id="startButton" type="button" disabled>绑卡、提链并协议支付</button>
+        <button id="stopButton" class="secondary" type="button" disabled>停止</button>
+      </div>
+    </div>
+    <div class="action-hint">绑卡模式：一卡多 AT → 串行生成多个独立 pm_ → 多 Stripe 实例并行 confirm → 再并发提链/支付。「只提链」仍不加载卡。</div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="progressText">等待开始</span><span id="progressPercent">0%</span></div>
+      <div class="progress-track"><i id="progressBar"></i></div>
+    </div>
+
+    <section class="batch-section result-section">
+      <div class="section-title">
+        <div><b>统一任务结果</b><small>账号、Checkout 付款链接（及可选支付终态）</small></div>
+        <div class="mini-actions">
+          <button id="copyButton" class="secondary small" type="button">&#22797;&#21046;&#20840;&#37096;&#38142;&#25509;</button>
+          <button id="clearButton" class="secondary small" type="button">清空</button>
+        </div>
+      </div>
+      <div id="taskRows" class="task-rows"></div>
+    </section>
+
+    <div id="status" class="status">可先填 AT 与代理池点「只提链」；或加载卡片后做绑卡/协议支付。</div>
+  </section>
+</main>
+
+<div id="challengeModal" class="challenge-modal" hidden>
+  <div class="challenge-dialog">
+    <div class="challenge-head">
+      <div>
+        <b>需要人机验证</b>
+        <small id="challengeMeta">OpenAI / Cloudflare 拦截了设置默认卡</small>
+      </div>
+      <button id="challengeCloseButton" class="secondary small" type="button">关闭</button>
+    </div>
+    <p class="challenge-help">
+      下方为抓到的验证页。若 iframe 空白，请点「新窗口打开」完成验证，然后回到这里点「验证完成，继续任务」。
+    </p>
+    <iframe id="challengeFrame" class="challenge-frame" title="challenge" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+    <div class="challenge-actions">
+      <a id="challengeOpenLink" class="secondary small challenge-open" href="#" target="_blank" rel="noopener">新窗口打开验证页</a>
+      <button id="challengeContinueButton" type="button">验证完成，继续任务</button>
+    </div>
+    <div id="challengeStatus" class="inline-state"></div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='card-flow-logic.js', v='2') }}"></script>
+<script src="{{ url_for('static', filename='card-flow.js', v='58') }}"></script>
+<!-- proxy preflight: same pool1/pool2 allowed -->
+</body>
+</html>

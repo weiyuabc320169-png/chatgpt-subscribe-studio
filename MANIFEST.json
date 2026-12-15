@@ -1,0 +1,112 @@
+{
+  "generated": "2026-08-02",
+  "files": [
+    {
+      "path": ".env.example",
+      "size": 242,
+      "sha256": "8539c8515c4f4e536b061926db6c224f791555ee1d3ddb70f0e1b9fcfab19825"
+    },
+    {
+      "path": ".gitignore",
+      "size": 75,
+      "sha256": "47e7d9534c5098e75012a38cab46c44fe4b39f773a6605b1fb540bcddcc7a9b6"
+    },
+    {
+      "path": "app.py",
+      "size": 90080,
+      "sha256": "fd0b8e9336ea3e6a23b9558ed85d56fa384d864c3e50ab6a7ee3963ee95a4ba6"
+    },
+    {
+      "path": "card_bind_session.py",
+      "size": 5284,
+      "sha256": "f5d975da4928bce14249aeb3e699943095230b23990d687b9bdbb530ff8a54b5"
+    },
+    {
+      "path": "card_checkout_context.py",
+      "size": 2759,
+      "sha256": "1e310014812fd53518e0c0d79baffefd22c8fc5f019d120d4cbfcf2985e696c1"
+    },
+    {
+      "path": "card_set_default.py",
+      "size": 5724,
+      "sha256": "777417d0c11ced289696d5ad565bb7f0a2ec245d3875c1c5dd668b6cb51c5466"
+    },
+    {
+      "path": "ph_checkout_protocol.py",
+      "size": 48285,
+      "sha256": "08f14c320c97ce7ce617760750fe0dc892c5f07bfc920e30d4382d60bb264243"
+    },
+    {
+      "path": "proxy_preflight.py",
+      "size": 1982,
+      "sha256": "d1ebecf2801c128edd43b9b43a71b2db2de6edd398a77d30fd35e00fb4247d3d"
+    },
+    {
+      "path": "README.md",
+      "size": 1417,
+      "sha256": "c87ca506a6912e31f6a58db0771b42943e41934289246ed9c5dd114e82119a7d"
+    },
+    {
+      "path": "remote_browser.py",
+      "size": 13063,
+      "sha256": "9d3e679e73d6cad017574b216812f7d31a5c6dcf7b879b964f8fa5684e100949"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 52,
+      "sha256": "06d78100a0dfaa83dcbbbdf46573db972bb6a141e7a6470e58a8de34b85e7ed5"
+    },
+    {
+      "path": "server_confirmation_token.py",
+      "size": 17336,
+      "sha256": "66f8a3309f1750c3b45a382acbe6f5818dbe600150fd7141089a34de686d4839"
+    },
+    {
+      "path": "standalone_protocol_pay.py",
+      "size": 6116,
+      "sha256": "f26ef2b6a4d7df76872a8d6a7d0b7abf32b611ab4b60e80eb20e1712cdb2339b"
+    },
+    {
+      "path": "static/card-flow.css",
+      "size": 10868,
+      "sha256": "b071b628807fb1c492e38bd89c022e819a2a17329d00eb318763f3ca2fea2916"
+    },
+    {
+      "path": "static/card-flow.js",
+      "size": 26891,
+      "sha256": "ebe3b52636a5762c4aad78dbdf470252de60ad69b08be32f383e0bbfc67a1e78"
+    },
+    {
+      "path": "static/card-long-flow.js",
+      "size": 3628,
+      "sha256": "c08c72065645426d052a3d8967afb44410d34185cf8b1b81c1aa6debe741b71a"
+    },
+    {
+      "path": "static/protocol-pay.css",
+      "size": 5341,
+      "sha256": "205a8373def5b523346c6046ebd162e8b4d018d2fdf7244fcec25324be87b70e"
+    },
+    {
+      "path": "static/protocol-pay.js",
+      "size": 3664,
+      "sha256": "ddd41966adcf4058b4c5bc822b5c725d0aee69800e143c4ce569e25f81a33c11"
+    },
+    {
+      "path": "templates/card-flow.html",
+      "size": 5878,
+      "sha256": "c6a3a35bd81f26499c70df6c5e2554b6d6a24e7f251d79c8aa6943b59fb017f0"
+    },
+    {
+      "path": "templates/card-long-flow.html",
+      "size": 1288,
+      "sha256": "c21e81b3b4d338868bb23c03db32c526c8081097509727bd2413c1e5207b299a"
+    },
+    {
+      "path": "templates/protocol-pay.html",
+      "size": 2616,
+      "sha256": "94926668cfbd317c6d876ab8a5125c22866ea7c158dba51c64e5e158c3e87536"
+    }
+  ],
+  "compile_errors": [],
+  "secret_scan_findings": []
+}

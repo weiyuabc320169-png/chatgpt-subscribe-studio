@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Protocol Card Binding</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --card: #141b2f;
+      --text: #e8eefc;
+      --muted: #9aa8c7;
+      --accent: #6ea8ff;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      background: radial-gradient(1200px 600px at 20% -10%, #1a2748, transparent),
+                  radial-gradient(900px 500px at 90% 10%, #1a2e3f, transparent),
+                  var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+    main {
+      width: min(720px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    p { margin: 0 0 20px; color: var(--muted); line-height: 1.55; }
+    .links { display: grid; gap: 12px; }
+    a {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.02);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    a:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    a strong { display: block; margin-bottom: 4px; color: var(--accent); }
+    a span { color: var(--muted); font-size: 0.92rem; }
+    .meta {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    code {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Protocol Card Binding</h1>
+  <p>本地部署已就绪。选择入口进入绑卡、提链与协议支付流程。请先在 <code>.env</code> 中填写密钥与服务地址。</p>
+  <div class="links">
+    <a href="/card-flow/">
+      <strong>批量绑卡 / 提链 / 协议支付</strong>
+      <span>/card-flow/ — 统一批量流程</span>
+    </a>
+    <a href="/protocol-pay/">
+      <strong>协议支付</strong>
+      <span>/protocol-pay/ — 协议支付独立入口</span>
+    </a>
+    <a href="/card-long/">
+      <strong>长流程绑卡</strong>
+      <span>/card-long/ — 长流程页面</span>
+    </a>
+    <a href="/healthz">
+      <strong>健康检查</strong>
+      <span>/healthz — 服务状态</span>
+    </a>
+  </div>
+  <div class="meta">默认监听 <code>http://127.0.0.1:5088</code></div>
+</main>
+</body>
+</html>

@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>升级套餐 · Pro 5x / Pro 20x 补差价</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #fff; --text: #1c1c1c; --muted: #667085;
+  --line: #e4e7ec; --accent: #1677ff; --danger: #b42318; --ok: #067647;
+  --radius: 8px;
+}
+
+.tabs { display: flex; gap: 6px; }
+.tabs a.tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: #344054; font-size: 13px; font-weight: 650;
+  text-decoration: none; transition: all .16s ease;
+}
+.tabs a.tab:hover { border-color: rgba(22,119,255,.45); color: var(--accent); }
+.tabs a.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tabs a.tab .dotmark { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+@media (max-width: 720px) { .bar { flex-wrap: wrap; } .tabs { order: 3; width: 100%; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1240px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+h1 { font-size: 18px; font-weight: 650; margin: 0; }
+.sub { color: var(--muted); font-size: 13px; }
+main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 60px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 18px; align-items: start; }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04); padding: 18px; margin-bottom: 16px; }
+.block-head { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.block-index { width: 26px; height: 26px; border-radius: 50%; background: #f2f4f7; color: #667085;
+  display: grid; place-items: center; font-weight: 700; font-size: 13px; border: 1px solid var(--line); flex: none; }
+.block.running .block-index { background: var(--accent); border-color: var(--accent); color: #fff; }
+.block.done .block-index { background: #12b76a; border-color: #12b76a; color: #fff; }
+.block.fail .block-index { background: #f04438; border-color: #f04438; color: #fff; }
+.block-head h2 { font-size: 15px; font-weight: 650; margin: 0; flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff;
+  color: #344054; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+.pill.running { border-color: rgba(22,119,255,.4); background: rgba(22,119,255,.05); color: var(--accent); }
+.pill.running .dot { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+.pill.done { border-color: #abefc6; background: #ecfdf3; color: var(--ok); }
+.pill.done .dot { background: #12b76a; }
+.pill.fail { border-color: #fecdca; background: #fef3f2; color: var(--danger); }
+.pill.fail .dot { background: #f04438; }
+@keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+label.field { display: block; margin: 12px 0 6px; color: #344054; font-weight: 600; font-size: 13px; }
+textarea, select, input[type="text"], input[type="password"] {
+  width: 100%; border: 1px solid #d0d5dd; border-radius: var(--radius); padding: 10px 12px; font: inherit; background: #fff; }
+textarea { min-height: 120px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+button { border: 0; border-radius: var(--radius); background: var(--accent); color: #fff; font: inherit;
+  font-weight: 650; padding: 10px 16px; cursor: pointer; }
+button.secondary { background: #fff; color: #344054; border: 1px solid #d0d5dd; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.loading { position: relative; color: transparent !important; }
+button.loading::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px;
+  border-radius: 50%; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg) } }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+.grid-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 12px; }
+.cell { background: #f9fafb; border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 11px; }
+.cell b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+.cell span { font-size: 13px; color: var(--text); word-break: break-all; }
+.price { font-size: 26px; font-weight: 750; letter-spacing: -.5px; }
+.hint { color: var(--muted); font-size: 12px; }
+.error { color: var(--danger); }
+.ok { color: var(--ok); }
+.choice { display: grid; gap: 8px; margin-top: 6px; }
+.choice label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 10px 12px; cursor: pointer; }
+.choice label.active { border-color: var(--accent); background: rgba(22,119,255,.04); }
+.choice input { margin-top: 3px; }
+.cards { display: grid; gap: 8px; margin-top: 12px; }
+.card-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 10px 12px; cursor: pointer; background: #fff; }
+.card-row.active { border-color: var(--accent); background: rgba(22,119,255,.04); box-shadow: 0 0 0 3px rgba(22,119,255,.06); }
+.card-row .mark { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #d0d5dd; box-sizing: border-box; flex: none; }
+.card-row.active .mark { border: 5px solid var(--accent); }
+.card-row .brand { font-weight: 650; text-transform: capitalize; }
+.card-row .meta { color: var(--muted); font-size: 12px; }
+.card-row .tag { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--ok);
+  border: 1px solid #abefc6; background: #ecfdf3; border-radius: 999px; padding: 2px 8px; }
+.cards .empty { color: var(--muted); font-size: 13px; border: 1px dashed var(--line); border-radius: var(--radius); padding: 12px; }
+.card-form { border-top: 1px dashed var(--line); margin-top: 14px; padding-top: 6px; }
+.log { white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px;
+  background: #0f172a; color: #e2e8f0; border-radius: var(--radius); padding: 12px; min-height: 320px; max-height: 70vh; overflow: auto; }
+.summary { position: sticky; top: 16px; }
+.summary .cell { margin-bottom: 8px; }
+@media (max-width: 980px) { main { grid-template-columns: 1fr; } .summary { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>升级套餐 · Pro 5x / Pro 20x（补差价）</h1>
+    <div class="sub">账户订阅 → 补差价 → 付款方式（新卡 / 默认卡）→ 确认开通</div>
+    <nav class="tabs">
+      <a class="tab" href="/"><span class="dotmark"></span>开通新套餐</a>
+      <a class="tab active" href="/upgrade/"><span class="dotmark"></span>升级套餐 · 补差价</a>
+      <a class="tab" href="/console"><span class="dotmark"></span>我的控制台</a>
+      <a class="tab" id="authTab" href="/login"><span class="dotmark"></span>登录 / 注册</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div>
+    <section class="block" id="block1">
+      <div class="block-head">
+        <div class="block-index">1</div>
+        <h2>账户订阅与补差价</h2>
+        <span class="pill" id="pill1"><i class="dot"></i><span>待开始</span></span>
+      </div>
+      <label class="field" for="session">ChatGPT Session JSON</label>
+      <textarea id="session" placeholder="粘贴 chatgpt.com/api/auth/session 的整段 JSON（或只粘 accessToken）"></textarea>
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label class="field" for="region">付款区（决定出口与绑卡协议）</label>
+          <select id="region">
+            <option value="PH">菲律宾 · 菲区走 oaics</option>
+            <option value="US">美国 · 非菲区走 cslive</option>
+            <option value="EG">埃及 · 非菲区走 cslive</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="plan">升级目标</label>
+          <select id="plan">
+            <option value="pro5x">ChatGPT Pro 5x（chatgptprolite）</option>
+            <option value="pro20x">ChatGPT Pro 20x（chatgptproplan）</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="load-sub" type="button">查询账户订阅</button>
+        <button id="load-preview" class="secondary" type="button">查询补差价</button>
+      </div>
+      <div class="grid-info" id="sub-info"></div>
+      <div class="grid-info" id="preview-info"></div>
+    </section>
+
+    <section class="block" id="block2">
+      <div class="block-head">
+        <div class="block-index">2</div>
+        <h2>付款方式</h2>
+        <span class="pill" id="pill2"><i class="dot"></i><span>待选择</span></span>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button id="load-cards" class="secondary" type="button">刷新卡列表</button>
+        <button id="toggle-card-form" class="secondary" type="button">+ 新增卡片</button>
+        <span class="hint" id="cards-hint">查询订阅后会自动列出账号已保存的卡</span>
+      </div>
+      <div class="cards" id="card-list"></div>
+      <div class="card-form" id="card-form" hidden>
+        <label class="field" for="card-number">卡号</label>
+        <input id="card-number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="卡号">
+        <div class="row" style="margin-top:12px">
+          <div>
+            <label class="field" for="card-expiry">有效期</label>
+            <input id="card-expiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY">
+          </div>
+          <div>
+            <label class="field" for="card-cvc">CVC</label>
+            <input id="card-cvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="CVV">
+          </div>
+        </div>
+        <div class="actions">
+          <button id="bind-card" type="button">绑卡</button>
+          <span class="hint" id="bind-hint">将使用 <b id="bind-protocol">oaics(csoai)</b> 协议、<b id="bind-region">PH</b> 出口</span>
+        </div>
+      </div>
+      <div class="grid-info" id="bind-info"></div>
+    </section>
+
+    <section class="block" id="block3">
+      <div class="block-head">
+        <div class="block-index">3</div>
+        <h2>确认付款</h2>
+        <span class="pill" id="pill3"><i class="dot"></i><span>待开始</span></span>
+      </div>
+      <div class="grid-info" id="pay-info"></div>
+      <div class="actions">
+        <button id="pay" type="button">确认开通</button>
+        <span class="pill" id="pay-pill"><i class="dot"></i><span>待开始</span></span>
+        <button id="cancel-pending" class="secondary" type="button" disabled>清理待处理 PI</button>
+      </div>
+      <div class="hint" id="pay-hint" style="margin-top:8px">升级会从所选卡扣差价；仅明确拒付时才可清理待处理 PI。结果未知请先核账，不要重试。</div>
+    </section>
+  </div>
+
+  <div class="summary">
+    <section class="block">
+      <div class="block-head"><div class="block-index">i</div><h2>当前状态</h2></div>
+      <div class="cell"><b>账户</b><span id="s-account">—</span></div>
+      <div class="cell"><b>当前订阅</b><span id="s-sub">—</span></div>
+      <div class="cell"><b>升级目标</b><span id="s-target">Pro 5x</span></div>
+      <div class="cell"><b>应付差价</b><span id="s-amount" class="price">—</span></div>
+      <div class="cell"><b>付款卡</b><span id="s-card">—</span></div>
+      <button id="load-invoices" class="secondary" type="button" style="width:100%">查看扣款记录（对账）</button>
+      <div id="invoice-info" style="margin-top:8px"></div>
+    </section>
+    <section class="block">
+      <div class="block-head"><div class="block-index">≡</div><h2>日志</h2></div>
+      <div class="log" id="log">等待操作。</div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = {
+  region: "PH",
+  plan: "pro5x",
+  session: "",
+  accountId: "",
+  deviceId: "",
+  subscription: null,
+  preview: null,
+  bound: null,
+  cards: [],
+  selectedPm: "",
+  jobId: "",
+  pendingIntent: "",
+};
+
+const PILL_TEXT = {idle: "待开始", running: "进行中", done: "已完成", fail: "失败"};
+
+function log(line) {
+  const el = $("log");
+  const stamp = new Date().toLocaleTimeString();
+  el.textContent = (el.textContent === "等待操作。" ? "" : el.textContent + "\n") + `[${stamp}] ${line}`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function setPill(id, mode, text) {
+  const pill = $(id);
+  if (!pill) return;
+  pill.className = "pill" + (mode && mode !== "idle" ? " " + mode : "");
+  pill.querySelector("span").textContent = text || PILL_TEXT[mode] || PILL_TEXT.idle;
+}
+
+function setBlock(n, mode) {
+  const block = $("block" + n);
+  if (block) block.className = "block" + (mode && mode !== "idle" ? " " + mode : "");
+}
+
+function money(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return String(value ?? "—");
+  return number.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+async function api(url, body, timeoutMs = 300000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: body ? "POST" : "GET",
+      headers: body ? {"Content-Type": "application/json"} : {},
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401 || data.error === "LOGIN_REQUIRED") {
+      location.replace("/login?next=" + encodeURIComponent(location.pathname));
+      throw new Error("需要登录后才能提交充值（正在跳转登录页）");
+    }
+    if (response.status === 402 && data.error === "INSUFFICIENT_CREDITS") {
+      throw new Error(data.message || ("积分不足：本次支付需要 " + (data.credits_per_payment || 2) +
+        " 积分，当前 " + (data.credits == null ? 0 : data.credits) + " 积分。请先到「我的控制台」用卡密兑换积分。"));
+    }
+    if (!response.ok || data.ok === false) {
+      const detail = data.message ? `${data.error || "失败"}: ${data.message}` : "";
+      throw new Error(detail || data.error || `HTTP ${response.status}`);
+    }
+    return data;
+  } catch (error) {
+    if (error.name === "AbortError") {
+      if (url === "/api/shop/upgrade/commit") throw new Error("升级请求超时，付款结果未知。请先核对账单，切勿重新提交");
+      throw new Error(`请求超时（${Math.round(timeoutMs / 1000)}s 无响应）`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function cell(label, value) {
+  return `<div class="cell"><b>${label}</b><span>${value ?? "—"}</span></div>`;
+}
+
+function readCard() {
+  const number = $("card-number").value.replace(/\D/g, "");
+  const expiry = $("card-expiry").value.replace(/\D/g, "");
+  const cvc = $("card-cvc").value.replace(/\D/g, "");
+  let month = expiry.slice(0, 2);
+  let year = expiry.slice(2);
+  if (year.length === 2) year = "20" + year;
+  if (number.length < 12 || month.length !== 2 || year.length !== 4 || cvc.length < 3) {
+    throw new Error("卡号 / 有效期 / CVC 填写不完整");
+  }
+  return {number, exp_month: String(Number(month)), exp_year: year, cvc};
+}
+
+function bindProtocolFor(region) {
+  return region === "PH" ? "csoai" : "cslive";
+}
+
+function refreshBindHint() {
+  const region = $("region").value;
+  $("bind-protocol").textContent = region === "PH" ? "oaics(csoai)" : "cslive(hosted)";
+  $("bind-region").textContent = region;
+}
+
+// ---------------- 第一部分 ----------------
+$("load-sub").addEventListener("click", async () => {
+  state.session = $("session").value.trim();
+  state.region = $("region").value;
+  if (!state.session) { log("请先粘贴 Session"); return; }
+  const button = $("load-sub");
+  button.disabled = true; button.classList.add("loading");
+  setPill("pill1", "running", "查询订阅中"); setBlock(1, "running");
+  try {
+    const data = await api("/api/shop/upgrade/subscription", {session: state.session, region: state.region});
+    state.subscription = data.subscription || {};
+    state.accountId = data.account_id || "";
+    state.deviceId = data.device_id || "";
+    // 升级/开通成功后旧 accessToken 会失效，服务端已用 sessionToken 自动刷新：后续步骤改用新 AT
+    if (data.access_token_fresh) {
+      try {
+        const parsed = JSON.parse(state.session);
+        parsed.accessToken = data.access_token_fresh;
+        state.session = JSON.stringify(parsed);
+        log("旧 accessToken 已失效，已用 sessionToken 刷新为新的 accessToken（后续提交用它）");
+      } catch (error) {
+        state.session = data.access_token_fresh;
+        log("已使用刷新后的 accessToken 继续后续步骤");
+      }
+    }
+    const sub = state.subscription;
+    $("sub-info").innerHTML = [
+      cell("邮箱", (state.session.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/) || [""])[0] || "见 Session"),
+      cell("plan_type", sub.plan_type),
+      cell("subscription_plan", sub.subscription_plan),
+      cell("续费时间", sub.renews_at ? new Date(sub.renews_at).toLocaleString() : sub.renews_at),
+      cell("自动续费", sub.will_renew ? "是" : "否"),
+      cell("违约状态", sub.is_delinquent ? "delinquent" : "正常"),
+      cell("可升级", data.can_upgrade ? "是" : "否（非付费套餐或已是最高档）"),
+      cell("account_id", data.account_id),
+    ].join("");
+    $("s-account").textContent = data.account_id || "—";
+    $("s-sub").textContent = `${sub.subscription_plan || sub.plan_type || "?"}（${sub.will_renew ? "自动续费" : "不续费"}）`;
+    setPill("pill1", "done", "订阅已查询"); setBlock(1, data.can_upgrade ? "done" : "fail");
+    loadCards();
+    log(`订阅：${sub.subscription_plan || sub.plan_type} · 续费 ${sub.renews_at || "-"} · will_renew=${sub.will_renew}`);
+    if (!data.can_upgrade) log("注意：该账号不是付费套餐，或已经是 Pro 20x（最高档），补差价不可用");
+  } catch (error) {
+    setPill("pill1", "fail", "查询失败"); setBlock(1, "fail");
+    log(`查询订阅失败 ${error.message}`);
+  } finally {
+    button.disabled = false; button.classList.remove("loading");
+  }
+});
+
+$("load-preview").addEventListener("click", async () => {
+  state.session = $("session").value.trim();
+  state.region = $("region").value;
+  state.plan = $("plan").value;
+  if (!state.session) { log("请先粘贴 Session"); return; }
+  const button = $("load-preview");
+  button.disabled = true; button.classList.add("loading");
+  setPill("pill1", "running", "计算差价中");
+  try {
+    const data = await api("/api/shop/upgrade/preview", {
+      session: state.session, plan: state.plan, region: state.region,
+      device_id: state.deviceId || undefined,
+    });
+    state.preview = data;
+    state.deviceId = data.device_id || state.deviceId;
+    $("preview-info").innerHTML = [
+      cell("目标套餐", `${data.plan_label}（${data.plan_name}）`),
+      cell("全价", `${money(data.full_price)} ${data.currency}`),
+      cell("Plus 剩余抵扣", `${money(data.credit)} ${data.currency}`),
+      cell("应付差价", `<b class="price">${money(data.amount)} ${data.currency}</b>`),
+      cell("默认卡", data.default_card ? `${data.default_card.card_brand} ****${data.default_card.card_last4}` : "无"),
+      cell("续费日", data.renewal_date ? new Date(data.renewal_date).toLocaleString() : "—"),
+    ].join("");
+    $("default-card-hint").textContent = data.default_card
+      ? `账号默认支付方式：${data.default_card.card_brand} ****${data.default_card.card_last4}`
+      : "账号没有默认支付方式，请使用新卡";
+    $("s-target").textContent = data.plan_label || "Pro 5x";
+    $("s-amount").textContent = `${money(data.amount)} ${data.currency}`;
+    setPill("pill1", "done", "差价已获取"); setBlock(1, "done");
+    log(`差价：全价 ${money(data.full_price)} − 抵扣 ${money(Math.abs(data.credit || 0))} = 应付 ${money(data.amount)} ${data.currency}`);
+    if (!data.default_card) {
+      $("card-form").hidden = false;
+      $("toggle-card-form").textContent = "收起新增卡片";
+      log("该账号没有默认卡，请用「+ 新增卡片」绑一张再选它付款");
+    }
+    loadCards();
+  } catch (error) {
+    setPill("pill1", "fail", "差价失败"); setBlock(1, "fail");
+    log(`查询差价失败 ${error.message}`);
+  } finally {
+    button.disabled = false; button.classList.remove("loading");
+  }
+});
+
+// ---------------- 第二部分 ----------------
+function cardLabel(card) {
+  const tail = card.last4 ? `****${card.last4}` : card.id.slice(-6);
+  const exp = card.exp_month && card.exp_year ? ` · ${String(card.exp_month).padStart(2, "0")}/${card.exp_year}` : "";
+  const wallet = card.wallet ? ` · ${card.wallet}` : "";
+  return `${card.brand || card.type || "card"} ${tail}${exp}${wallet}`;
+}
+
+function selectCard(pmId) {
+  state.selectedPm = pmId;
+  document.querySelectorAll("#card-list .card-row").forEach((row) => {
+    row.classList.toggle("active", row.dataset.pm === pmId);
+  });
+  const card = state.cards.find((item) => item.id === pmId);
+  if (card) {
+    const needsSwitch = !card.is_default;
+    $("s-card").textContent = `${cardLabel(card)}${needsSwitch ? "（将先切为默认卡）" : "（已是默认卡）"}`;
+    setPill("pill2", "done", needsSwitch ? "待切默认" : "已选默认卡");
+    setBlock(2, "done");
+    log(`已选择付款卡：${cardLabel(card)}${needsSwitch ? "（提交时会先设为默认支付方式）" : ""}`);
+  } else if (pmId) {
+    $("s-card").textContent = `pm_…${pmId.slice(-6)}`;
+    setPill("pill2", "done", "已选卡");
+    setBlock(2, "done");
+  }
+}
+
+function renderCards() {
+  const list = $("card-list");
+  if (!state.cards.length) {
+    list.innerHTML = `<div class="empty">账号下还没有已保存的卡${state.subscription ? "" : "（先查询账户订阅）"}，可用「+ 新增卡片」绑一张</div>`;
+    return;
+  }
+  list.innerHTML = state.cards.map((card) => `
+    <div class="card-row${card.id === state.selectedPm ? " active" : ""}" data-pm="${card.id}">
+      <span class="mark"></span>
+      <span><span class="brand">${card.brand || card.type || "card"}</span>
+        <div class="meta">${cardLabel(card)} · ${card.id.slice(0, 12)}…${card.id.slice(-4)}</div></span>
+      ${card.is_default ? '<span class="tag">默认</span>' : ""}
+    </div>`).join("");
+  list.querySelectorAll(".card-row").forEach((row) => {
+    row.addEventListener("click", () => selectCard(row.dataset.pm));
+  });
+}
+
+async function loadCards(preferPm) {
+  state.session = $("session").value.trim();
+  state.region = $("region").value;
+  if (!state.session) { log("请先粘贴 Session"); return; }
+  const button = $("load-cards");
+  button.disabled = true; button.classList.add("loading");
+  setPill("pill2", "running", "读取卡列表");
+  try {
+    const data = await api("/api/shop/upgrade/cards", {
+      session: state.session, region: state.region, device_id: state.deviceId || undefined,
+    });
+    state.cards = data.cards || [];
+    state.deviceId = data.device_id || state.deviceId;
+    const preferred = preferPm || state.selectedPm || data.default_payment_method_id || (state.cards[0] || {}).id || "";
+    renderCards();
+    $("cards-hint").textContent = `账号已保存 ${state.cards.length} 张卡（默认卡已标记），点一行选择要用哪张付差价`;
+    if (preferred) selectCard(preferred);
+    log(`卡列表：${state.cards.map(cardLabel).join(" | ") || "（空）"}`);
+  } catch (error) {
+    setPill("pill2", "fail", "读取失败"); setBlock(2, "fail");
+    log(`读取卡列表失败 ${error.message}`);
+  } finally {
+    button.disabled = false; button.classList.remove("loading");
+  }
+}
+
+$("load-cards").addEventListener("click", () => loadCards());
+
+$("toggle-card-form").addEventListener("click", () => {
+  const form = $("card-form");
+  form.hidden = !form.hidden;
+  $("toggle-card-form").textContent = form.hidden ? "+ 新增卡片" : "收起新增卡片";
+});
+
+$("region").addEventListener("change", () => {
+  state.region = $("region").value;
+  refreshBindHint();
+  log(`付款区切换为 ${state.region}，绑卡协议 ${bindProtocolFor(state.region)}`);
+});
+
+$("bind-card").addEventListener("click", async () => {
+  state.session = $("session").value.trim();
+  state.region = $("region").value;
+  if (!state.session) { log("请先粘贴 Session"); return; }
+  let card;
+  try {
+    card = readCard();
+  } catch (error) {
+    log(`绑卡失败：${error.message}`);
+    setPill("pill2", "fail", "参数不全"); setBlock(2, "fail");
+    return;
+  }
+  const protocol = bindProtocolFor(state.region);
+  const button = $("bind-card");
+  button.disabled = true; button.classList.add("loading");
+  setPill("pill2", "running", "绑卡中"); setBlock(2, "running");
+  try {
+    const data = await api("/api/shop/bind-card", {
+      session: state.session, region: state.region, protocol, card,
+    });
+    const pm = data.payment_method_id || "";
+    if (!data.bind_ok || !pm) throw new Error(data.error || data.message || "BIND_FAILED");
+    state.bound = {payment_method_id: pm, protocol: data.protocol || protocol, region: data.region || state.region};
+    $("bind-info").innerHTML = [
+      cell("绑卡结果", `<span class="ok">成功</span>`),
+      cell("payment_method", pm),
+      cell("绑卡协议", `${data.protocol || protocol} / ${data.ui_mode || ""}`),
+      cell("绑卡出口", data.region || state.region),
+    ].join("");
+    $("s-card").textContent = `新卡 pm_…${pm.slice(-6)}`;
+    setPill("pill2", "done", "已绑卡"); setBlock(2, "done");
+    log(`绑卡成功 pm_…${pm.slice(-6)}（协议 ${data.protocol || protocol}，出口 ${data.region || state.region}）`);
+    $("card-form").hidden = true;
+    $("toggle-card-form").textContent = "+ 新增卡片";
+    await loadCards(pm);   // 刷新卡列表，并默认选中刚绑的这张
+  } catch (error) {
+    setPill("pill2", "fail", "绑卡失败"); setBlock(2, "fail");
+    $("bind-info").innerHTML = cell("绑卡结果", `<span class="error">${error.message}</span>`);
+    log(`绑卡失败 ${error.message}`);
+  } finally {
+    button.disabled = false; button.classList.remove("loading");
+  }
+});
+
+// ---------------- 第三部分 ----------------
+$("pay").addEventListener("click", async () => {
+  state.session = $("session").value.trim();
+  state.region = $("region").value;
+  state.plan = $("plan").value;
+  if (!state.session) { log("请先粘贴 Session"); return; }
+  if (!state.preview) { log("请先查询补差价"); setPill("pill3", "fail", "缺少差价"); setBlock(3, "fail"); return; }
+  if (!state.selectedPm) {
+    log("请先在第②块选择要用来付差价的卡（或先绑一张新卡）");
+    setPill("pill3", "fail", "未选卡"); setBlock(3, "fail");
+    return;
+  }
+  const button = $("pay");
+  button.disabled = true; button.classList.add("loading");
+  setPill("pill3", "running", "提交中"); setBlock(3, "running");
+  setPill("pay-pill", "running", "进行中");
+  $("cancel-pending").disabled = true;
+  try {
+    const body = {
+      session: state.session,
+      plan: state.plan,
+      region: state.region,
+      amount_minor: state.preview.amount_minor,
+      device_id: state.preview.device_id || state.deviceId,
+    };
+    body.payment_method_id = state.selectedPm;
+    const started = await api("/api/shop/upgrade/commit", body);
+    const job = started.job || {};
+    if (!job.id) throw new Error("UPGRADE_MISSING");
+    state.jobId = job.id;
+    log(`升级任务已创建 ${job.id}（付款卡 pm_…${state.selectedPm.slice(-6)}）`);
+    let lastLogged = "";
+    for (let i = 0; i < 200; i++) {
+      const current = await api(`/api/shop/jobs/${job.id}`);
+      const item = current.job || {};
+      const line = `${item.stage || ""} ${item.progress || 0}% ${item.message || ""}`.trim();
+      if (line !== lastLogged) { lastLogged = line; log(line); }   // 只在状态变化时打日志，避免看起来像重复任务
+      $("pay-info").innerHTML = [
+        cell("阶段", item.stage),
+        cell("进度", `${item.progress || 0}%`),
+        cell("消息", item.message),
+        cell("结果", item.result ? JSON.stringify(item.result.subscription || item.result) : "—"),
+      ].join("");
+      if (item.stage === "切换默认卡") setPill("pill3", "running", "切换默认卡");
+      if (item.stage === "确认 Checkout") setPill("pill3", "running", "提交升级");
+      if (item.stage === "回调验证") setPill("pill3", "running", "验证套餐");
+      if (["ready", "error", "pending_verification"].includes(item.status)) {
+        if (item.status === "error") {
+          state.pendingIntent = (item.result && item.result.pending_payment_intent_id) || "";
+          setPill("pill3", "fail", "失败"); setBlock(3, "fail");
+          setPill("pay-pill", "fail", "失败");
+          log(`升级失败：${item.message || item.error}`);
+          if (state.pendingIntent) {
+            $("cancel-pending").disabled = false;
+            log(`可用「清理待处理 PI」清掉 ${state.pendingIntent}`);
+          }
+          break;
+        }
+        if (item.status === "ready") {
+          const plan = (item.result && item.result.subscription && item.result.subscription.plan) || "Pro";
+          const charged = item.result && item.result.charged_amount_minor;
+          const previewMinor = item.result && item.result.preview_amount_minor;
+          const drift = item.result && item.result.proration_drift_minor;
+          if (charged) {
+            const driftText = drift ? `（预览 ${(previewMinor / 100).toFixed(2)}，按最新差价微调 ${drift > 0 ? "+" : ""}${(drift / 100).toFixed(2)}）` : "";
+            log(`实际扣款 ${(charged / 100).toFixed(2)} ${state.preview.currency}${driftText}`);
+          }
+          loadInvoices();
+          setPill("pill3", "done", "升级完成"); setBlock(3, "done");
+          setPill("pay-pill", "done", "已完成");
+          $("s-sub").textContent = `已升级 → ${plan}`;
+          log(`升级完成：${plan}`);
+          break;
+        }
+        setPill("pill3", "running", "待确认"); setPill("pay-pill", "running", "待确认");
+        log("升级状态尚未确认。先查看扣款记录并联系管理员核实，切勿重新提交");
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+  } catch (error) {
+    const unknown = /请求超时|网络连接|网络异常|PAYMENT_UNRESOLVED|ORDER_START_FAILED|结果未知/.test(error.message);
+    setPill("pill3", unknown ? "running" : "fail", unknown ? "待核验" : "失败");
+    setBlock(3, unknown ? "running" : "fail");
+    setPill("pay-pill", unknown ? "running" : "fail", unknown ? "待核验" : "失败");
+    log(`${unknown ? "提交状态未知，请先查账，切勿重新提交" : "提交失败"} ${error.message}`);
+  } finally {
+    button.disabled = false; button.classList.remove("loading");
+  }
+});
+
+async function loadInvoices() {
+  state.session = $("session").value.trim();
+  state.region = $("region").value;
+  if (!state.session) { log("请先粘贴 Session"); return; }
+  const button = $("load-invoices");
+  button.disabled = true; button.classList.add("loading");
+  try {
+    const data = await api("/api/shop/upgrade/invoices", {
+      session: state.session, region: state.region, device_id: state.deviceId || undefined,
+    });
+    const rows = (data.invoices || []).map((inv) => {
+      const when = inv.created ? new Date(inv.created * 1000).toLocaleString() : "?";
+      const mark = inv.amount_paid > 0 ? '<span class="ok">已扣</span>'
+        : (inv.status === "void" ? '<span class="hint">已作废</span>' : '<span class="error">未扣款</span>');
+      return `<div class="cell" style="margin-bottom:6px"><b>${when} · ${inv.status} · ${mark}</b>
+        <span>应付 ${money(inv.amount_due)} / 实付 ${money(inv.amount_paid)} ${data.currency}
+        ${inv.description ? "· " + inv.description : ""}<br>${inv.id}</span></div>`;
+    }).join("");
+    $("invoice-info").innerHTML = rows || '<div class="hint">没有任何账单记录</div>';
+    log(`账单：共 ${(data.invoices || []).length} 条，累计已付 ${money(data.paid_total)} ${data.currency}`);
+    (data.invoices || []).forEach((inv) => {
+      log(`  ${inv.status} 应付 ${money(inv.amount_due)} 实付 ${money(inv.amount_paid)} ${data.currency}`);
+    });
+  } catch (error) {
+    log(`读取账单失败 ${error.message}`);
+  } finally {
+    button.disabled = false; button.classList.remove("loading");
+  }
+}
+
+$("load-invoices").addEventListener("click", loadInvoices);
+
+$("cancel-pending").addEventListener("click", async () => {
+  const intent = state.pendingIntent || $("pay-hint").textContent.match(/pi_[A-Za-z0-9]+/)?.[0] || "";
+  if (!intent) { log("没有可清理的 PI"); return; }
+  try {
+    const data = await api("/api/shop/upgrade/cancel-pending", {
+      session: state.session, region: state.region, device_id: state.deviceId, payment_intent_id: intent,
+    });
+    state.pendingIntent = "";
+    $("cancel-pending").disabled = true;
+    log(`已清理待处理 PI ${intent}：${JSON.stringify(data.result || {})}`);
+  } catch (error) {
+    log(`清理失败 ${error.message}`);
+  }
+});
+
+refreshBindHint();
+log("页面就绪：先粘贴 Session 并查询账户订阅，再查补差价");
+</script>
+
+<script>
+// 用户体系：顶栏显示登录状态；未登录的接口调用会被服务端拦成 401，交给 api() 跳登录页。
+(function () {
+  fetch("/api/shop/user/session", { credentials: "same-origin", cache: "no-store" })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (data) {
+      var tab = document.getElementById("authTab");
+      if (!tab) return;
+      if (data && data.ok && data.user) {
+        tab.setAttribute("href", "/console");
+        tab.textContent = "我的控制台 · 积分 " + (data.user.credits == null ? 0 : data.user.credits);
+      } else {
+        tab.setAttribute("href", "/login");
+        tab.textContent = "登录 / 注册";
+      }
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>

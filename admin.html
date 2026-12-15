@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用户管理 · AI 订阅开通</title>
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #fff; --text: #1c1c1c; --muted: #667085; --line: #e4e7ec;
+  --accent: #1677ff; --danger: #b42318; --ok: #067647; --warn: #b54708; --radius: 6px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1240px; margin: 0 auto; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.bar h1 { margin: 0; font-size: 18px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs a.tab, .tabs button.tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line);
+  border-radius: 999px; background: #fff; color: #344054; font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; font-family: inherit;
+}
+.tabs a.tab:hover, .tabs button.tab:hover { border-color: rgba(22,119,255,.45); color: var(--accent); }
+.tabs a.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 70px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.stat span { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+.stat b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-top: 16px; }
+.card h2 { margin: 0 0 4px; font-size: 16px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+input, select { padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; background: #fff; }
+input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22,119,255,.12); }
+input.grow { flex: 1 1 180px; }
+button { padding: 9px 15px; border: 0; border-radius: var(--radius); background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+button.ghost { background: #fff; color: #344054; border: 1px solid var(--line); }
+button.danger { background: #fff; color: var(--danger); border: 1px solid #fda29b; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.msg { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius); font-size: 13px; display: none; }
+.msg.error { display: block; background: #fef3f2; color: var(--danger); }
+.msg.ok { display: block; background: #ecfdf3; color: var(--ok); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; white-space: nowrap; }
+th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--line); }
+th { background: #f9fafb; color: var(--muted); font-weight: 650; }
+tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pos { color: var(--ok); font-weight: 650; }
+.neg { color: var(--danger); font-weight: 650; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); color: var(--muted); background: #f9fafb; }
+.pill.ok { background: #ecfdf3; color: var(--ok); border-color: transparent; }
+.pill.err { background: #fef3f2; color: var(--danger); border-color: transparent; }
+.pill.warn { background: #fffaeb; color: var(--warn); border-color: transparent; }
+.empty { padding: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.actions button { padding: 5px 10px; font-size: 12.5px; }
+.sectionhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 22px 0 10px; }
+.sectionhead h2 { margin: 0; font-size: 16px; }
+.history-pager { gap: 8px; }
+.history-pager .hint { margin: 0; white-space: nowrap; }
+#loginPanel { max-width: 420px; margin: 40px auto; }
+code.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>用户管理 · 积分与充值记录</h1>
+    <nav class="tabs">
+      <a class="tab" href="/">开通新套餐</a>
+      <a class="tab" href="/upgrade/">升级套餐 · 补差价</a>
+      <a class="tab" href="/console">我的控制台</a>
+      <button class="tab" type="button" id="logout" style="display:none">退出管理员</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="card" id="loginPanel">
+    <h2>管理员登录</h2>
+    <p class="hint">输入管理员密码查看所有用户与充值记录。密码在服务器 .env 的 <code class="mono">SHOP_ADMIN_PASSWORD</code>，或在 <code class="mono">data/admin_password.txt</code>。</p>
+    <div class="row">
+      <input class="grow" id="adminPassword" type="password" placeholder="管理员密码" autocomplete="current-password">
+      <button type="button" id="adminLogin">登录</button>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="grid">
+      <div class="stat"><span>用户总数</span><b id="s-users">—</b></div>
+      <div class="stat"><span>正常 / 停用</span><b id="s-active">—</b></div>
+      <div class="stat"><span>用户积分总额</span><b id="s-credits">—</b></div>
+      <div class="stat"><span>累计消耗积分</span><b id="s-charged">—</b></div>
+      <div class="stat"><span>累计退回积分</span><b id="s-refunded">—</b></div>
+      <div class="stat"><span>累计兑换积分</span><b id="s-redeemed">—</b></div>
+      <div class="stat"><span>卡密（未使用/总数）</span><b id="s-codes">—</b></div>
+      <div class="stat"><span>支付任务数</span><b id="s-payments">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>新建用户</h2>
+      <p class="hint">也可以让客户自己在 /login 注册；这里适合帮他开通账号并预置积分。</p>
+      <div class="row">
+        <input class="grow" id="nu-email" placeholder="邮箱">
+        <input class="grow" id="nu-password" type="password" placeholder="初始密码（≥8 位）" autocomplete="new-password">
+        <input style="width:110px" id="nu-credits" placeholder="初始积分" value="0">
+        <input class="grow" id="nu-note" placeholder="备注（可选）">
+        <button type="button" id="nu-submit">创建用户</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>生成卡密（兑换积分用）</h2>
+      <p class="hint">按数量批量生成；用户拿卡密到「我的控制台」兑换成积分。</p>
+      <div class="row">
+        <input style="width:110px" id="cd-count" placeholder="数量" value="10">
+        <input style="width:130px" id="cd-credits" placeholder="每张积分数" value="10">
+        <input class="grow" id="cd-note" placeholder="备注（可选）">
+        <button type="button" id="cd-submit">生成</button>
+      </div>
+      <div class="msg" id="cd-msg"></div>
+      <div class="tablewrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>卡密</th><th>积分数</th><th>状态</th><th>兑换人</th><th>生成 / 兑换时间</th><th>操作</th></tr></thead>
+          <tbody id="codes"><tr><td colspan="6" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sectionhead">
+      <h2>用户列表</h2>
+      <div class="row">
+        <input class="grow" id="q" placeholder="按邮箱搜索" style="min-width:220px">
+        <button type="button" class="ghost" id="search">搜索</button>
+        <button type="button" class="ghost" id="refresh">刷新</button>
+      </div>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>邮箱</th><th>状态</th><th>积分</th><th>订单(成功/失败)</th><th>已消耗</th><th>已退回</th><th>已兑换</th><th>注册时间</th><th>上次登录</th><th>操作</th></tr>
+        </thead>
+        <tbody id="users"><tr><td colspan="10" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="sectionhead">
+      <div>
+        <h2>近期充值记录（所有用户）</h2>
+        <p class="hint" style="margin:4px 0 0">仅显示当前页；人工处理前请先在支付渠道核验实际付款情况。</p>
+      </div>
+      <div class="row history-pager" aria-label="充值记录和积分流水分页">
+        <button type="button" class="ghost" id="history-prev" disabled>上一页</button>
+        <span class="hint" id="history-page-info" aria-live="polite">—</span>
+        <button type="button" class="ghost" id="history-next" disabled>下一页</button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>时间</th><th>用户</th><th>类型</th><th>套餐</th><th>地区</th><th>协议</th><th>状态</th><th>说明</th><th>积分</th><th>人工核验</th></tr></thead>
+        <tbody id="payments"><tr><td colspan="10" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="sectionhead"><h2>近期积分流水（与充值记录共用分页）</h2></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>时间</th><th>用户</th><th>类型</th><th>变动</th><th>余额</th><th>卡密 / 订单</th><th>说明</th><th>操作者</th></tr></thead>
+        <tbody id="ledger"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var msg = document.getElementById("msg");
+  var loginMsg = document.getElementById("loginMsg");
+  var cdMsg = document.getElementById("cd-msg");
+  var REASON = { redeem_code: "卡密兑换", payment: "协议支付", payment_refund: "失败退回", admin_adjust: "管理员调整", register_bonus: "注册赠送" };
+  var STATUS = { running: "执行中", ready: "已完成", pending_verification: "待确认", verification_required: "等待验证", unknown: "状态未知", error: "已失败" };
+  var KIND = { "new": "开通新套餐", upgrade: "升级补差价" };
+  var CODE_STATUS = { unused: "未使用", used: "已使用", disabled: "已停用" };
+  var HISTORY_LIMIT = 100;
+  var currentSearch = "";
+  var historyOffset = 0;
+  var historyLimit = HISTORY_LIMIT;
+
+  function esc(value) {
+    var text = String(value == null ? "" : value);
+    var entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" };
+    var result = "";
+    for (var i = 0; i < text.length; i++) {
+      var character = text.charAt(i);
+      result += entities[character] || character;
+    }
+    return result;
+  }
+  function mapped(map, value) {
+    var key = String(value == null ? "" : value);
+    if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+    return value == null || value === "" ? "—" : value;
+  }
+  function show(el, kind, text) { if (!el) return; el.className = "msg " + kind; el.textContent = text; }
+  function pill(status) {
+    var key = String(status == null ? "" : status);
+    var cls = key === "ready" ? "pill ok" : key === "error" ? "pill err" : "pill warn";
+    return '<span class="' + cls + '">' + esc(mapped(STATUS, status)) + "</span>";
+  }
+  function renderUserRow(u) {
+    return "<tr><td>" + esc(u.email) + (u.note ? ' <span class="pill">' + esc(u.note) + "</span>" : "") + "</td>" +
+      "<td>" + (u.status === "disabled" ? '<span class="pill err">已停用</span>' : '<span class="pill ok">正常</span>') + "</td>" +
+      "<td class='num'><b>" + esc(u.credits) + "</b></td>" +
+      "<td class='num'>" + esc(u.task_count) + "<span style='color:var(--muted)'>（" + esc(u.task_success) + "/" + esc(u.task_failed) + "）</span></td>" +
+      "<td class='num neg'>" + esc(u.charged_credits) + "</td><td class='num pos'>" + esc(u.refunded_credits) + "</td><td class='num'>" + esc(u.redeemed_credits) + "</td>" +
+      "<td>" + esc(u.created_at) + "</td><td>" + esc(u.last_login_at || "—") + "</td>" +
+      "<td><div class='actions'>" +
+      "<button type='button' data-act='adjust' data-id='" + esc(u.id) + "' data-email='" + esc(u.email) + "'>调整积分</button>" +
+      "<button type='button' data-act='status' data-id='" + esc(u.id) + "' data-status='" + (u.status === "disabled" ? "active" : "disabled") + "'>" + (u.status === "disabled" ? "启用" : "停用") + "</button>" +
+      "<button type='button' data-act='password' data-id='" + esc(u.id) + "'>重置密码</button>" +
+      "<button type='button' data-act='note' data-id='" + esc(u.id) + "' data-note='" + esc(u.note || "") + "'>备注</button>" +
+      "</div></td></tr>";
+  }
+  function canResolvePayment(status, jobId) {
+    return Boolean(jobId) && ["unknown", "verification_required", "pending_verification"].indexOf(String(status || "")) >= 0;
+  }
+  function paymentResolutionActions(item) {
+    var jobId = item.job_id == null ? "" : String(item.job_id);
+    var status = item.status == null ? "" : String(item.status);
+    if (!canResolvePayment(status, jobId)) return "—";
+    return "<div class='actions'>" +
+      "<button type='button' data-act='resolve-payment' data-job-id='" + esc(jobId) + "' data-payment-status='" + esc(status) + "' data-outcome='paid'>核验后标记已支付</button>" +
+      "<button type='button' class='ghost' data-act='resolve-payment' data-job-id='" + esc(jobId) + "' data-payment-status='" + esc(status) + "' data-outcome='not_paid'>核验后标记未支付</button>" +
+      "</div>";
+  }
+  function nonNegativeInteger(value, fallback) {
+    var number = Number(value);
+    return Number.isSafeInteger(number) && number >= 0 ? number : fallback;
+  }
+  function pageRange(offset, count, total) {
+    if (!count) return "0 / " + total;
+    return Math.min(offset + 1, total) + "–" + Math.min(offset + count, total) + " / " + total;
+  }
+
+  async function api(url, body) {
+    var response = await fetch(url, {
+      method: body ? "POST" : "GET",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      credentials: "same-origin",
+      cache: "no-store",
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    var data = await response.json().catch(function () { return {}; });
+    if (response.status === 401 || response.status === 403) {
+      document.getElementById("loginPanel").style.display = "block";
+      document.getElementById("panel").style.display = "none";
+      document.getElementById("logout").style.display = "none";
+      throw new Error(data.message || "需要管理员登录");
+    }
+    if (!response.ok || data.ok === false) throw new Error(data.message || data.error || "操作失败");
+    return data;
+  }
+
+  async function load(search, offset) {
+    if (search !== undefined) currentSearch = search;
+    if (offset !== undefined) historyOffset = nonNegativeInteger(offset, 0);
+    var url = "/api/shop/admin/overview?limit=" + HISTORY_LIMIT + "&offset=" + historyOffset +
+      (currentSearch ? "&q=" + encodeURIComponent(currentSearch) : "");
+    var data = await api(url);
+    document.getElementById("loginPanel").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    document.getElementById("logout").style.display = "inline-flex";
+    var page = data.page || {};
+    var responseLimit = nonNegativeInteger(page.limit, HISTORY_LIMIT);
+    historyLimit = responseLimit > 0 && responseLimit <= 1000 ? responseLimit : HISTORY_LIMIT;
+    historyOffset = nonNegativeInteger(page.offset, historyOffset);
+    var stats = data.stats || {};
+    document.getElementById("s-users").textContent = stats.users || 0;
+    document.getElementById("s-active").textContent = (stats.active || 0) + " / " + (stats.disabled || 0);
+    document.getElementById("s-credits").textContent = stats.credits || 0;
+    document.getElementById("s-charged").textContent = stats.charged || 0;
+    document.getElementById("s-refunded").textContent = stats.refunded || 0;
+    document.getElementById("s-redeemed").textContent = stats.redeemed || 0;
+    document.getElementById("s-codes").textContent = (stats.codes_unused || 0) + " / " + (stats.codes_total || 0);
+    document.getElementById("s-payments").textContent = stats.payments || 0;
+
+    var users = data.users || [];
+    document.getElementById("users").innerHTML = users.length ? users.map(renderUserRow).join("") : '<tr><td colspan="10" class="empty">还没有用户</td></tr>';
+
+    var payments = data.payments || [];
+    document.getElementById("payments").innerHTML = payments.length ? payments.map(function (item) {
+      var charged = item.credits_charged || 0;
+      var credits = charged ? '<span class="neg">-' + esc(charged) + "</span>" : "—";
+      if (item.refunded_at) credits += ' <span class="pos">+' + esc(charged) + "</span>";
+      return "<tr><td>" + esc(item.created_at) + "</td><td>" + esc(item.email) + "</td><td>" + esc(mapped(KIND, item.kind)) +
+        "</td><td>" + esc(item.plan || "—") + "</td><td>" + esc(item.region || "—") + "</td><td>" + esc(item.protocol || "—") +
+        "</td><td>" + pill(item.status) + "</td><td>" + esc(item.message || "—") + "</td><td class='num'>" + credits + "</td><td>" + paymentResolutionActions(item) + "</td></tr>";
+    }).join("") : '<tr><td colspan="10" class="empty">还没有充值记录</td></tr>';
+
+    var ledger = data.ledger || [];
+    document.getElementById("ledger").innerHTML = ledger.length ? ledger.map(function (item) {
+      var cls = (item.delta || 0) >= 0 ? "pos" : "neg";
+      var sign = (item.delta || 0) >= 0 ? "+" : "";
+      return "<tr><td>" + esc(item.created_at) + "</td><td>" + esc(item.email) + "</td><td>" + esc(mapped(REASON, item.reason)) +
+        "</td><td class='num'><span class='" + cls + "'>" + esc(sign + (item.delta == null ? "" : item.delta)) + "</span></td><td class='num'>" + esc(item.balance_after) +
+        "</td><td>" + esc(item.code || item.job_id || "—") + "</td><td>" + esc(item.note || "—") + "</td><td>" + esc(item.actor || "system") + "</td></tr>";
+    }).join("") : '<tr><td colspan="8" class="empty">还没有积分流水</td></tr>';
+
+    var totalPayments = nonNegativeInteger(page.total_payments, historyOffset + payments.length);
+    var totalLedger = nonNegativeInteger(page.total_ledger, historyOffset + ledger.length);
+    document.getElementById("history-page-info").textContent = "充值 " + pageRange(historyOffset, payments.length, totalPayments) +
+      " 条；积分流水 " + pageRange(historyOffset, ledger.length, totalLedger) + " 条";
+    document.getElementById("history-prev").disabled = historyOffset <= 0;
+    document.getElementById("history-next").disabled = historyOffset + historyLimit >= Math.max(totalPayments, totalLedger);
+
+    var codes = data.codes || [];
+    document.getElementById("codes").innerHTML = codes.length ? codes.map(function (item) {
+      var cls = item.status === "used" ? "pill" : item.status === "disabled" ? "pill err" : "pill ok";
+      return "<tr><td><code class='mono'>" + esc(item.code) + "</code></td><td class='num'>" + esc(item.credits) + "</td>" +
+        "<td><span class='" + cls + "'>" + esc(mapped(CODE_STATUS, item.status)) + "</span></td>" +
+        "<td>" + esc(item.redeemed_by_email || "—") + "</td><td>" + esc(item.created_at) + (item.redeemed_at ? " / " + esc(item.redeemed_at) : "") + "</td>" +
+        "<td>" + (item.status === "unused" ? "<button type='button' class='danger' data-code='" + esc(item.code) + "'>停用</button>" : "—") + "</td></tr>";
+    }).join("") : '<tr><td colspan="6" class="empty">还没有卡密</td></tr>';
+  }
+
+  async function resolvePayment(jobId, status, outcome) {
+    if (!canResolvePayment(status, jobId) || ["paid", "not_paid"].indexOf(outcome) < 0) return;
+    var decision = outcome === "paid" ? "已支付" : "未支付";
+    var evidence = outcome === "paid" ? "请先在支付渠道核验款项已实际到账" : "请先在支付渠道核验款项未到账或支付失败";
+    if (!window.confirm(evidence + "。仅在核验后才能作此决定。继续标记为“" + decision + "”？")) return;
+    await post({ action: "resolve_payment", job_id: jobId, outcome: outcome }, "已登记为" + decision);
+  }
+
+  document.getElementById("adminLogin").addEventListener("click", async function () {
+    var password = document.getElementById("adminPassword").value;
+    if (!password) { show(loginMsg, "error", "请输入管理员密码"); return; }
+    try {
+      await api("/api/shop/admin/login", { password: password });
+      show(loginMsg, "ok", "登录成功");
+      document.getElementById("adminPassword").value = "";
+      await load();
+    } catch (error) { show(loginMsg, "error", error.message); }
+  });
+  document.getElementById("adminPassword").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") document.getElementById("adminLogin").click();
+  });
+  document.getElementById("logout").addEventListener("click", async function () {
+    try { await api("/api/shop/admin/logout", {}); } catch (error) {}
+    location.reload();
+  });
+  document.getElementById("refresh").addEventListener("click", function () { load(document.getElementById("q").value.trim(), historyOffset).catch(function (e) { show(msg, "error", e.message); }); });
+  document.getElementById("search").addEventListener("click", function () { load(document.getElementById("q").value.trim(), 0).catch(function (e) { show(msg, "error", e.message); }); });
+  document.getElementById("q").addEventListener("keydown", function (event) { if (event.key === "Enter") document.getElementById("search").click(); });
+  document.getElementById("history-prev").addEventListener("click", function () {
+    load(undefined, Math.max(0, historyOffset - historyLimit)).catch(function (e) { show(msg, "error", e.message); });
+  });
+  document.getElementById("history-next").addEventListener("click", function () {
+    load(undefined, historyOffset + historyLimit).catch(function (e) { show(msg, "error", e.message); });
+  });
+
+  async function post(body, okText) {
+    try {
+      var data = await api("/api/shop/admin/user", body);
+      show(msg, "ok", okText || "操作成功");
+      await load(document.getElementById("q").value.trim(), historyOffset);
+      return data;
+    } catch (error) {
+      show(msg, "error", error.message);
+      return null;
+    }
+  }
+
+  document.getElementById("nu-submit").addEventListener("click", function () {
+    post({
+      action: "create_user",
+      email: document.getElementById("nu-email").value.trim(),
+      password: document.getElementById("nu-password").value,
+      credits: Number(document.getElementById("nu-credits").value) || 0,
+      note: document.getElementById("nu-note").value.trim(),
+    }, "用户已创建").then(function (data) {
+      if (data) { document.getElementById("nu-email").value = ""; document.getElementById("nu-password").value = ""; document.getElementById("nu-note").value = ""; }
+    });
+  });
+
+  document.getElementById("cd-submit").addEventListener("click", async function () {
+    var data = await post({
+      action: "create_codes",
+      count: Number(document.getElementById("cd-count").value) || 1,
+      credits: Number(document.getElementById("cd-credits").value) || 0,
+      note: document.getElementById("cd-note").value.trim(),
+    }, "");
+    if (data && data.codes) {
+      show(cdMsg, "ok", "已生成 " + data.codes.length + " 张（每张 " + data.credits + " 积分）：" + data.codes.join(" "));
+    } else {
+      show(cdMsg, "error", "生成失败");
+    }
+  });
+
+  document.getElementById("panel").addEventListener("click", async function (event) {
+    var button = event.target.closest("button");
+    if (!button) return;
+    var act = button.getAttribute("data-act");
+    var codeValue = button.getAttribute("data-code");
+    if (codeValue) { await post({ action: "disable_code", code: codeValue }, "卡密已停用"); return; }
+    if (act === "resolve-payment") {
+      await resolvePayment(button.getAttribute("data-job-id"), button.getAttribute("data-payment-status"), button.getAttribute("data-outcome"));
+      return;
+    }
+    var userId = button.getAttribute("data-id");
+    if (!userId) return;
+    if (act === "adjust") {
+      var raw = window.prompt("输入积分变动数量（正数加分，负数扣分）\n用户：" + button.getAttribute("data-email"), "10");
+      if (raw === null) return;
+      var delta = Number(raw);
+      if (!delta) { show(msg, "error", "请输入非 0 的数量"); return; }
+      var note = window.prompt("变动说明（可选）", "") || "";
+      await post({ action: "adjust", user_id: userId, delta: delta, note: note }, "已调整 " + delta + " 积分");
+    } else if (act === "status") {
+      await post({ action: "status", user_id: userId, status: button.getAttribute("data-status") }, "状态已更新");
+    } else if (act === "password") {
+      var password = window.prompt("输入新密码（至少 8 位）", "");
+      if (!password) return;
+      await post({ action: "password", user_id: userId, password: password }, "密码已重置");
+    } else if (act === "note") {
+      var value = window.prompt("备注（仅管理员可见）", button.getAttribute("data-note") || "");
+      if (value === null) return;
+      await post({ action: "note", user_id: userId, note: value }, "备注已更新");
+    }
+  });
+
+  load().catch(function (error) { show(loginMsg, "error", error.message || "请先登录管理员账号"); });
+})();
+</script>
+</body>
+</html>

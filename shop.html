@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 订阅开通</title>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --surface: #fff;
+  --text: #1c1c1c;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --accent: #1677ff;
+  --danger: #b42318;
+  --ok: #067647;
+  --radius: 6px;
+}
+
+.tabs { display: flex; gap: 6px; }
+.tabs a.tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: #344054; font-size: 13px; font-weight: 650;
+  text-decoration: none; transition: all .16s ease;
+}
+.tabs a.tab:hover { border-color: rgba(22,119,255,.45); color: var(--accent); }
+.tabs a.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tabs a.tab .dotmark { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+@media (max-width: 720px) { .bar { flex-wrap: wrap; } .tabs { order: 3; width: 100%; } }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+h1 { font-size: 18px; font-weight: 650; margin: 0; }
+.sub { color: var(--muted); font-size: 13px; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 48px; display: grid; grid-template-columns: 1.3fr .7fr; gap: 20px; }
+section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  padding: 20px;
+}
+h2 { margin: 0 0 16px; font-size: 16px; }
+label { display: block; margin: 12px 0 6px; color: #344054; font-weight: 600; }
+textarea, select, input[type="text"] {
+  width: 100%;
+  border: 1px solid #d0d5dd;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font: inherit;
+  background: #fff;
+}
+textarea { min-height: 140px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stripe-field {
+  border: 1px solid #d0d5dd;
+  border-radius: var(--radius);
+  padding: 12px 10px;
+  background: #fff;
+  height: 44px;
+  position: relative;
+  z-index: 1;
+}
+.stripe-field iframe { pointer-events: auto; }
+button {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+button.secondary { background: #fff; color: #344054; border: 1px solid #d0d5dd; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.check { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-weight: 500; }
+.account { margin-top: 12px; padding: 10px 12px; background: #f8fafc; border-radius: var(--radius); color: #344054; }
+.account b { color: var(--text); }
+.steps { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; counter-reset: step; }
+.steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  background: #fff;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.steps li::before {
+  content: attr(data-step);
+  grid-column: 1; grid-row: 1 / span 2;
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #f9fafb;
+  color: #667085;
+  font-size: 13px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.steps li > b { grid-column: 2; grid-row: 1; font-size: 14px; font-weight: 650; color: var(--text); }
+.steps li > span {
+  grid-column: 2; grid-row: 2;
+  color: var(--muted); font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.steps li::after {
+  content: "";
+  grid-column: 3; grid-row: 1 / span 2;
+  justify-self: end;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  box-sizing: border-box;
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; line-height: 1;
+}
+.steps li.run { border-color: rgba(22,119,255,.35); border-left-color: var(--accent); background: rgba(22,119,255,.03); animation: stepPulse 1.6s ease-out infinite; }
+.steps li.run::before { background: var(--accent); border-color: var(--accent); color: #fff; }
+.steps li.run > b { color: var(--accent); }
+.steps li.run > span { color: #344054; white-space: normal; }
+.steps li.run::after { border-color: rgba(22,119,255,.22); border-top-color: var(--accent); animation: stepSpin .8s linear infinite; }
+.steps li.done { border-color: #abefc6; border-left-color: #12b76a; background: #f6fef9; }
+.steps li.done::before { background: #12b76a; border-color: #12b76a; color: #fff; }
+.steps li.done > span { color: #067647; white-space: normal; }
+.steps li.done::after { content: "\2713"; border: 0; background: #12b76a; color: #fff; animation: stepPop .25s ease-out; }
+.steps li.fail { border-color: #fecdca; border-left-color: #f04438; background: #fffbfa; }
+.steps li.fail::before { background: #f04438; border-color: #f04438; color: #fff; }
+.steps li.fail > b { color: var(--danger); }
+.steps li.fail > span { color: var(--danger); white-space: normal; }
+.steps li.fail::after { content: "\2715"; border: 0; background: #f04438; color: #fff; }
+@keyframes stepSpin { to { transform: rotate(360deg); } }
+@keyframes stepPop { from { transform: scale(.5); } to { transform: scale(1); } }
+@keyframes stepPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(22,119,255,.16); } 50% { box-shadow: 0 0 0 6px rgba(22,119,255,0); } }
+.run-state {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: #fff; color: #344054;
+  font: inherit; font-weight: 650; padding: 10px 14px;
+  opacity: 1 !important; cursor: default;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+.run-state .ring {
+  position: relative; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(102,112,133,.35); box-sizing: border-box;
+}
+.run-state[data-state="running"] { border-color: rgba(22,119,255,.4); background: rgba(22,119,255,.04); color: var(--accent); }
+.run-state[data-state="running"] .ring { border-color: rgba(22,119,255,.22); border-top-color: var(--accent); animation: stepSpin .8s linear infinite; }
+.run-state[data-state="done"] { border-color: #abefc6; background: #ecfdf3; color: #067647; }
+.run-state[data-state="done"] .ring { border: 0; background: #12b76a; animation: stepPop .25s ease-out; }
+.run-state[data-state="done"] .ring::after { content: "\2713"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; }
+.run-state[data-state="fail"] { border-color: #fecdca; background: #fef3f2; color: var(--danger); }
+.run-state[data-state="fail"] .ring { border: 0; background: #f04438; }
+.run-state[data-state="fail"] .ring::after { content: "\2715"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; }
+.log {
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: var(--radius);
+  padding: 12px;
+  min-height: 180px;
+}
+.price { font-size: 20px; font-weight: 700; margin: 4px 0; }
+.hint { color: var(--muted); font-size: 12px; }
+.error { color: var(--danger); }
+.tds-panel { border-color: #f7b955; background: #fffaf0; }
+.tds-panel a { display: inline-block; margin-right: 8px; }
+/* 人机验证弹窗：立刻以模态形式出现（遮罩 + 居中卡片），不占页面流 */
+#captchaPanel {
+  position: fixed; inset: 0; z-index: 9999; margin: 0; padding: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 23, 42, .55);
+}
+#captchaPanel[hidden] { display: none !important; }
+#captchaPanel .captcha-card {
+  width: min(560px, 100%); max-height: 90vh; overflow: auto;
+  background: #fffaf0; border: 1px solid #f7b955; border-radius: 12px;
+  padding: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+}
+@media (max-width: 800px) { #captchaPanel { padding: 8px; } }
+.tds-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ok { color: var(--ok); }
+@media (max-width: 800px) {
+  main { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; }
+}
+</style>
+<script src="https://js.hcaptcha.com/1/api.js?render=explicit" async defer></script>
+<script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>AI 订阅开通</h1>
+    <div class="sub">Session + 套餐 + 协议通道。内置菲律宾 / 美国 / 埃及出口，代理账密不进浏览器。</div>
+    <nav class="tabs">
+      <a class="tab active" href="/"><span class="dotmark"></span>开通新套餐</a>
+      <a class="tab" href="/upgrade/"><span class="dotmark"></span>升级套餐 · 补差价</a>
+      <a class="tab" href="/console"><span class="dotmark"></span>我的控制台</a>
+      <a class="tab" id="authTab" href="/login"><span class="dotmark"></span>登录 / 注册</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>开通</h2>
+    <label for="session">ChatGPT Session JSON</label>
+    <textarea id="session" placeholder="粘贴 chatgpt.com/api/auth/session 的整段 JSON"></textarea>
+    <div class="actions">
+      <button class="secondary" id="inspect" type="button">查询账户</button>
+      <button class="secondary" id="netcheck" type="button">网络自检</button>
+    </div>
+    <div class="account" id="account">还没有查询。</div>
+
+    <div class="row">
+      <div>
+        <label for="protocol">协议通道</label>
+        <select id="protocol">
+          <option value="csoai">csoai（oaics 短链）</option>
+          <option value="cslive">cslive（hosted / cs_live）</option>
+        </select>
+      </div>
+      <div>
+        <label for="region">付款地区</label>
+        <select id="region">
+          <option value="PH">菲律宾 · 低价区</option>
+          <option value="US">美国 · 全链路美国出口（cslive）</option>
+          <option value="EG">埃及 · 埃及出口</option>
+          <option value="CL" data-target="86365" data-sticker="" data-us="" data-eg="">智利 · CLP（cslive / Pro 5x）</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="plan">套餐</label>
+        <div class="hint" style="margin:-2px 0 6px">
+          账号<b>已经是 Plus</b>？不要在这里下单，去
+          <a href="/upgrade/" style="color:var(--accent);font-weight:650">升级套餐（补差价）</a>
+          —— 那里会先算差价，再绑卡付款。
+        </div>
+        <select id="plan">
+          <option value="plus" data-cl="" data-target="982.14" data-sticker="1100.00" data-us="20.00" data-eg="877.18">ChatGPT Plus</option>
+          <option value="pro5x" data-cl="86365" data-target="5794.64" data-sticker="6490.00" data-us="100.00" data-eg="4736.84">ChatGPT Pro 5x</option>
+          <option value="pro20x" data-cl="" data-target="8919.64" data-sticker="9990.00" data-us="200.00" data-eg="8771.92">ChatGPT Pro 20x</option>
+        </select>
+      </div>
+      <div>
+        <label>目标金额（填地址后）</label>
+        <div class="price" id="price">₱982.14</div>
+        <div class="hint" id="priceHint">菲律宾低价区。填俄勒冈免税地址后金额应等于该值，实际扣款以 OpenAI Checkout 为准。</div>
+      </div>
+    </div>
+
+    <label for="holder">持卡人姓名</label>
+    <input id="holder" type="text" autocomplete="cc-name" placeholder="Name on card" value="Michael Jones">
+    <label>账单地址</label>
+    <div class="account" id="billing">Michael Jones, 15863 Bristlecone, La Pine, OR 97739, US。俄勒冈免税州。</div>
+    <label for="card-number">卡号</label>
+    <input id="card-number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="卡号">
+    <div class="hint" id="cardHint">卡号、有效期、CVV 会整包交给 5443 完成绑卡，本页不打 Stripe。</div>
+    <div class="row">
+      <div>
+        <label for="card-expiry">有效期</label>
+        <input id="card-expiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY">
+      </div>
+      <div>
+        <label for="card-cvc">CVC</label>
+        <input id="card-cvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="CVV">
+      </div>
+    </div>
+    <label class="check"><input id="cancel" type="checkbox" disabled> 开通成功后关闭自动续费（协议引擎还没有这个接口，先不能勾）</label>
+    <div class="actions">
+      <button id="pay" type="button">确认开通</button>
+      <button id="runState" class="run-state" type="button" disabled aria-live="polite" data-state="idle">
+        <span class="ring" aria-hidden="true"></span>
+        <span class="run-text">待开始</span>
+      </button>
+    </div>
+  </section>
+  <section>
+    <h2>步骤</h2>
+    <ol class="steps" id="steps">
+      <li data-step="1"><b>验证 ChatGPT 账号</b><span>等待。读取 Session，显示当前计划与邮箱。</span></li>
+      <li data-step="2"><b>创建 Checkout 会话</b><span>等待。建单后这里显示 oaics 会话号与建单金额。</span></li>
+      <li data-step="3"><b>完成 Stripe 绑卡</b><span>等待。绑卡成功后这里显示 pm_ 尾号。</span></li>
+      <li data-step="4"><b>刷新 Checkout 金额</b><span>等待。核对是否等于所选套餐的目标金额。</span></li>
+      <li data-step="5"><b>确认 Checkout</b><span>等待。未放行。</span></li>
+      <li data-step="6"><b>确认扣款</b><span>等待。未放行。</span></li>
+      <li data-step="7"><b>回调验证</b><span>等待。未放行。</span></li>
+    </ol>
+    <div class="log" id="log">等待操作。</div>
+  </section>
+  <section class="tds-panel" id="tdsPanel" hidden>
+    <h2>PaymentIntent 需要在浏览器完成验证</h2>
+    <div class="hint">银行要求 3DS 验证。请在下方完成验证，然后点「我已完成验证，继续」。</div>
+    <div id="tdsBody"></div>
+    <div class="hint" id="tdsState"></div>
+  </section>
+
+    <div class="tds-panel" id="captchaPanel" hidden>
+      <div class="captcha-card">
+      <div class="tds-head">
+        <strong>需要完成人机验证（hCaptcha）</strong>
+        <span id="captchaHint">支付通道要求先通过人机验证，验证通过后会自动继续付款。</span>
+      </div>
+      <div id="captchaWidget" style="display:flex;justify-content:center;margin:14px 0"></div>
+      <div class="tds-actions">
+        <button class="primary" id="captchaSubmit" type="button" disabled>提交验证，继续付款</button>
+        <button class="secondary" id="captchaRetry" type="button">重新加载验证框</button>
+        <a class="secondary" id="captchaSelfTest" href="https://js.hcaptcha.com/1/api.js" target="_blank" rel="noopener"
+           style="display:inline-flex;align-items:center;text-decoration:none">自检：能否访问 hCaptcha</a>
+      </div>
+      <div class="tds-log" id="captchaLog"></div>
+      </div>
+    </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const tdsPanel = $("tdsPanel");
+const tdsBody = $("tdsBody");
+const tdsState = $("tdsState");
+let stripeJsPromise = null;
+let threeDsJobId = "";
+function loadStripeJs() {
+  if (window.Stripe) return Promise.resolve();
+  if (!stripeJsPromise) {
+    stripeJsPromise = new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = "https://js.stripe.com/v3/";
+      el.onload = () => resolve();
+      el.onerror = () => reject(new Error("STRIPE_JS_LOAD_FAILED"));
+      document.head.appendChild(el);
+    });
+  }
+  return stripeJsPromise;
+}
+async function continueAfterVerification(jobId, quoteId) {
+  await api("/api/shop/verify/continue", {job_id: jobId, quote_id: quoteId});
+  tdsState.textContent = "已提交，正在继续…";
+}
+function showTdsPanel(threeDs, quoteId, jobId) {
+  threeDsJobId = jobId;
+  tdsPanel.hidden = false;
+  tdsBody.innerHTML = "";
+  tdsState.textContent = `验证类型 ${threeDs.type || "unknown"}${threeDs.needs_sdk ? "（3DS2）" : ""}`;
+  if (threeDs.redirect_url) {
+    const link = document.createElement("a");
+    link.href = threeDs.redirect_url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.className = "secondary";
+    link.style.cssText = "padding:10px 14px;border:1px solid #d0d5dd;border-radius:6px;text-decoration:none;color:#344054";
+    link.textContent = "在新窗口完成银行验证";
+    tdsBody.appendChild(link);
+  }
+  const actions = document.createElement("div");
+  actions.className = "tds-actions";
+  if (threeDs.client_secret && threeDs.publishable_key) {
+    const sdk = document.createElement("button");
+    sdk.type = "button";
+    sdk.textContent = "在页面内完成验证（Stripe.js）";
+    sdk.onclick = async () => {
+      try {
+        tdsState.textContent = "正在加载 Stripe.js…";
+        await loadStripeJs();
+        const stripe = Stripe(threeDs.publishable_key);
+        tdsState.textContent = "请在弹出的银行验证窗口完成验证…";
+        const outcome = await stripe.handleNextAction({clientSecret: threeDs.client_secret});
+        if (outcome.error) {
+          tdsState.textContent = `验证未通过: ${outcome.error.message || ""}`;
+          return;
+        }
+        tdsState.textContent = "验证已提交，正在确认…";
+        await continueAfterVerification(jobId, quoteId);
+      } catch (error) {
+        tdsState.textContent = `失败 ${error.message}`;
+      }
+    };
+    actions.appendChild(sdk);
+  }
+  const done = document.createElement("button");
+  done.type = "button";
+  done.textContent = "我已完成验证，继续";
+  done.onclick = async () => {
+    try {
+      tdsState.textContent = "正在核对验证结果…";
+      await continueAfterVerification(jobId, quoteId);
+    } catch (error) {
+      tdsState.textContent = `失败 ${error.message}`;
+    }
+  };
+  actions.appendChild(done);
+  tdsBody.appendChild(actions);
+}
+function hideTdsPanel() {
+  tdsPanel.hidden = true;
+  tdsBody.innerHTML = "";
+  tdsState.textContent = "";
+  threeDsJobId = "";
+}
+
+const logEl = $("log");
+function setStep(n, state, text) {
+  const item = document.querySelector(`[data-step="${n}"]`);
+  if (!item) return;
+  item.className = state || "";
+  const slot = item.querySelector("span");
+  if (text) slot.textContent = text;
+}
+function log(line) {
+  const stamp = new Date().toLocaleTimeString();
+  logEl.textContent = (logEl.textContent === "等待操作。" ? "" : logEl.textContent + "\n") + `[${stamp}] ${line}`;
+}
+
+// ---- presentation-only run indicator (wraps setStep/log, no flow changes) ----
+const runStateButton = $("runState");
+const RUN_STATE_TEXT = {idle: "待开始", running: "进行中", done: "已完成", fail: "失败"};
+function setRunState(state) {
+  const next = state in RUN_STATE_TEXT ? state : "idle";
+  if (runStateButton.dataset.state === next) return;
+  runStateButton.dataset.state = next;
+  runStateButton.querySelector(".run-text").textContent = RUN_STATE_TEXT[next];
+}
+function refreshRunState() {
+  const items = Array.from(document.querySelectorAll("#steps li"));
+  if (items.some((item) => item.classList.contains("fail"))) return setRunState("fail");
+  if (items[6] && items[6].classList.contains("done")) return setRunState("done");
+  if (items.some((item) => item.classList.contains("run"))) return setRunState("running");
+}
+const baseSetStep = setStep;
+setStep = function (n, state, text) {
+  if (n === 1 && state === "run") {
+    document.querySelectorAll("#steps li").forEach((item) => {
+      item.className = "";
+      const slot = item.querySelector("span");
+      if (slot) slot.textContent = "等待";
+    });
+    if (typeof resetStepTitles === "function") resetStepTitles();
+  }
+  baseSetStep(n, state, text);
+  refreshRunState();
+};
+
+// ---- 升级模式的步骤标题（展示层，可在新一轮开始时还原）----
+const DEFAULT_STEP_TITLES = Array.from(document.querySelectorAll("#steps li b")).map((node) => node.textContent);
+function setStepTitle(n, text) {
+  const node = document.querySelector(`[data-step="${n}"] b`);
+  if (node) node.textContent = text;
+}
+function resetStepTitles() {
+  document.querySelectorAll("#steps li b").forEach((node, index) => {
+    if (DEFAULT_STEP_TITLES[index]) node.textContent = DEFAULT_STEP_TITLES[index];
+  });
+}
+const baseLog = log;
+log = function (line) {
+  baseLog(line);
+  if (typeof line === "string" && /^(失败|查询失败|网络连接失败|请求超时)/.test(line.trim())) {
+    setRunState("fail");
+  }
+};
+async function apiOnce(url, body, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      method: body ? "POST" : "GET",
+      headers: body ? {"Content-Type": "application/json"} : {},
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401 || data.error === "LOGIN_REQUIRED") {
+      location.replace("/login?next=" + encodeURIComponent(location.pathname));
+      throw new Error("需要登录后才能提交充值（正在跳转登录页）");
+    }
+    if (response.status === 402 && data.error === "INSUFFICIENT_CREDITS") {
+      throw new Error(data.message || ("积分不足：本次支付需要 " + (data.credits_per_payment || 2) +
+        " 积分，当前 " + (data.credits == null ? 0 : data.credits) + " 积分。请先到「我的控制台」用卡密兑换积分。"));
+    }
+    if (!response.ok || data.ok === false) {
+      const detail = data.message ? `${data.error || "失败"}: ${data.message}` : "";
+      throw new Error(detail || data.error || `HTTP ${response.status}`);
+    }
+    return data;
+  } catch (error) {
+    if (error.name === "AbortError") {
+      if (body && ["/api/shop/commit", "/api/shop/upgrade/commit", "/api/shop/verify/continue", "/api/shop/verify/captcha"].includes(url)) {
+        throw new Error("付款请求超时，可能已被受理。请查看账单并联系管理员核实，切勿重新提交");
+      }
+      throw new Error(`请求超时（${Math.round(timeoutMs / 1000)}s 无响应），请检查状态后再操作`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+// Network-level failures (代理/VPN 抖动) are retried; HTTP errors never are.
+// commit / bind-card stay single-shot: a lost response there could double-submit.
+const RETRY_SAFE_POSTS = ["/api/shop/inspect", "/api/shop/quote", "/api/shop/refresh"];
+
+// ==== 人机验证（hCaptcha）：后端返回 captcha_required 时弹出，解完把 token 交回去继续付款 ====
+let captchaJob = "";
+let captchaQuote = "";
+let captchaWidgetId = null;
+let captchaRenderedKey = "";
+function captchaLog(text) {
+  const box = $("captchaLog");
+  if (box) box.textContent = text || "";
+  log(text || "");
+}
+function showCaptchaPanel(info, jobId, quoteId, kind) {
+  const data = info || {};
+  const sitekey = String(data.sitekey || "");
+  const panel = $("captchaPanel");
+  if (panel) panel.hidden = false;
+  captchaJob = jobId || captchaJob;
+  captchaQuote = quoteId || captchaQuote;
+  // kind: "passive" = confirm 用的隐形验证；"pi" = approve 之后 Stripe 风控要求的第二道人机验证
+  window.__shopCaptchaKind = kind === "pi" ? "pi" : "passive";
+  $("captchaHint").textContent = sitekey
+    ? (window.__shopCaptchaKind === "pi"
+      ? "Stripe 风控要求完成人机验证（第二道）：请在下方验证框完成验证，然后点「提交验证，继续付款」。"
+      : "支付通道要求先通过人机验证（hCaptcha）。若验证框加载不出来，多半是你当前网络屏蔽了 hcaptcha.com，换网络/关广告拦截后点「重新加载验证框」。")
+    : "支付通道要求人机验证，但服务端没有返回 sitekey，请联系管理员。";
+  window.__lastCaptchaSitekey = sitekey;
+  // PI 级验证必须带 rqdata 初始化，hCaptcha 才会给出 E1_ ekey（verify_challenge 要它）
+  window.__shopCaptchaRqdata = String(data.rqdata || "");
+  if (!sitekey) return;
+  if (captchaRenderedKey === sitekey) return;   // 同一 sitekey 只尝试一次，避免轮询刷屏
+  captchaRenderedKey = sitekey;
+  renderCaptchaWidget(sitekey);
+}
+function renderCaptchaWidget(sitekey) {
+  const host = $("captchaWidget");
+  if (!host) return;
+  host.innerHTML = "";
+  captchaWidgetId = null;
+  const start = () => {
+    if (typeof hcaptcha === "undefined") {
+      captchaLog("验证脚本加载失败：你的网络可能屏蔽了 hcaptcha.com。"
+        + "请换网络/关闭广告拦截后再点「重新加载验证框」；"
+        + "若仍不行，需要管理员在服务端配置打码 key（CapSolver/2Captcha）由服务端自动过验证。");
+      return;
+    }
+    try {
+      const renderOptions = {
+        sitekey: sitekey,
+        callback: (token) => {
+          $("captchaSubmit").disabled = false;
+          $("captchaSubmit").dataset.token = token || "";
+          // 解完立刻探一下响应密钥（E1_ ekey）：PI 级验证必须带上它，否则上游判 Captcha challenge failed
+          let rk = "";
+          try {
+            if (typeof hcaptcha !== "undefined" && typeof hcaptcha.getRespKey === "function") {
+              rk = captchaWidgetId !== null ? String(hcaptcha.getRespKey(captchaWidgetId) || "") : "";
+              if (!rk) rk = String(hcaptcha.getRespKey() || "");
+            }
+          } catch (error) { rk = ""; }
+          window.__shopCaptchaRespKey = rk;
+          captchaLog(`人机验证已完成（token ${String(token || "").length} 字符，响应密钥 ${rk ? rk.length + " 字符" : "未取到"}），点「提交验证，继续付款」`);
+        },
+        "expired-callback": () => {
+          $("captchaSubmit").disabled = true;
+          $("captchaSubmit").dataset.token = "";
+          captchaLog("验证已过期，请重新完成验证");
+        },
+      };
+      if (window.__shopCaptchaKind === "pi" && window.__shopCaptchaRqdata) {
+        renderOptions.rqdata = window.__shopCaptchaRqdata;
+      }
+      captchaWidgetId = hcaptcha.render(host, renderOptions);
+      captchaRenderedKey = sitekey;
+    } catch (error) {
+      captchaLog(`渲染验证框失败：${error.message}；可点「重新加载验证框」重试`);
+    }
+  };
+  if (typeof hcaptcha === "undefined") {
+    // 脚本可能还在加载：等一会儿再渲染
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (typeof hcaptcha !== "undefined" || tries > 20) { clearInterval(timer); start(); }
+    }, 500);
+  } else {
+    start();
+  }
+}
+async function submitCaptcha() {
+  const token = $("captchaSubmit").dataset.token || "";
+  if (!token) { captchaLog("请先完成验证"); return; }
+  $("captchaSubmit").disabled = true;
+  captchaLog("正在提交验证结果…");
+  try {
+    if (window.__shopCaptchaKind === "pi") {
+      // PI 级验证：除 token 外还要带上 hCaptcha 的响应密钥（HAR 里是 challenge_response_ekey=E1_…）
+      let ekey = String(window.__shopCaptchaRespKey || "");
+      try {
+        if (!ekey && typeof hcaptcha !== "undefined" && typeof hcaptcha.getRespKey === "function") {
+          ekey = captchaWidgetId !== null ? String(hcaptcha.getRespKey(captchaWidgetId) || "") : "";
+          if (!ekey) ekey = String(hcaptcha.getRespKey() || "");
+        }
+      } catch (error) { ekey = String(window.__shopCaptchaRespKey || ""); }
+      if (!ekey) {
+        captchaLog("警告：没取到 hCaptcha 响应密钥（E1_ ekey），上游会判验证失败；请点「重新加载验证框」再解一次。");
+      } else {
+        captchaLog(`已取到响应密钥（${ekey.length} 字符），正在提交`);
+      }
+      await api("/api/shop/verify/pi-captcha", {
+        job_id: captchaJob, quote_id: captchaQuote, token: token, ekey: ekey,
+      });
+      try { sessionStorage.removeItem("shop-pi-captcha-job"); } catch (error) {}
+    } else {
+      await api("/api/shop/verify/captcha", {job_id: captchaJob, quote_id: captchaQuote, captcha_token: token});
+      try { sessionStorage.removeItem("shop-captcha-job"); } catch (error) {}
+    }
+    captchaLog("已提交，正在继续付款（请勿重复提交）");
+    $("captchaPanel").hidden = true;
+    captchaRenderedKey = "";
+  } catch (error) {
+    captchaLog(`提交失败：${error.message}`);
+    $("captchaSubmit").disabled = false;
+  }
+}
+$("captchaSubmit").addEventListener("click", () => { void submitCaptcha(); });
+// 自检：能加载出脚本说明网络通；打不开/转圈说明被 DNS 过滤、广告拦截或 VPN 挡了
+$("captchaSelfTest").addEventListener("click", () => {
+  captchaLog("自检：新标签页正在打开 hCaptcha 脚本地址。能看到一大段代码=网络通；打不开=被拦截（换网络或让管理员配置服务端打码 key）。");
+});
+$("captchaRetry").addEventListener("click", () => {
+  const panel = $("captchaPanel");
+  if (!panel || panel.hidden) return;
+  captchaRenderedKey = "";   // 允许重新尝试渲染
+  captchaWidgetId = null;
+  captchaLog("正在重新加载验证框…");
+  const host = $("captchaWidget");
+  if (host) host.innerHTML = "";
+  const hint = $("captchaHint").textContent;
+  if (hint) {
+    const key = document.querySelector("#captchaWidget iframe") ? "" : "";
+    void key;
+  }
+  // 用最近一次的 sitekey 重新渲染
+  if (window.__lastCaptchaSitekey) renderCaptchaWidget(window.__lastCaptchaSitekey);
+});
+
+async function api(url, body, timeoutMs = 300000) {
+  const safe = !body || RETRY_SAFE_POSTS.some((prefix) => url.startsWith(prefix));
+  const attempts = safe ? 3 : 1;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await apiOnce(url, body, timeoutMs);
+    } catch (error) {
+      const networkError = error instanceof TypeError;
+      if (networkError && attempt < attempts) {
+        log(`网络异常，第 ${attempt}/${attempts} 次重试：${error.message}`);
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+        continue;
+      }
+      if (networkError) {
+        if (!safe) {
+          throw new Error("提交后的网络连接中断，结果可能未知。请查看账户记录并联系管理员核实，切勿重新提交");
+        }
+        throw new Error(
+          `网络连接失败（${error.message}）。请求没能到达服务器，多为代理/VPN 抖动，请重试或换线路。`
+        );
+      }
+      throw error;
+    }
+  }
+}
+async function connectivityCheck() {
+  const started = Date.now();
+  try {
+    const response = await fetch(`/healthz?t=${Date.now()}`, {cache: "no-store"});
+    const text = await response.text();
+    const cost = Date.now() - started;
+    if (response.ok) return `网络正常（${cost}ms）${text.slice(0, 60)}`;
+    return `网络异常：HTTP ${response.status}（${cost}ms）`;
+  } catch (error) {
+    return `网络不可达：${error.message}（${Date.now() - started}ms），多半是代理/VPN`;
+  }
+}
+function sessionBody() {
+  return {session: $("session").value.trim(), region: $("region").value, protocol: $("protocol").value, plan: $("plan").value};
+}
+const REGION_LABELS = {PH: "菲律宾", US: "美国", EG: "埃及", CL: "智利"};
+function planMeta() {
+  const option = $("plan").selectedOptions ? $("plan").selectedOptions[0] : null;
+  return {
+    key: $("plan").value,
+    label: option ? option.textContent.trim() : $("plan").value,
+    target: option ? option.dataset.target : "",
+    sticker: option ? option.dataset.sticker : "",
+    usTarget: option ? option.dataset.us : "",
+    egTarget: option ? option.dataset.eg : "",
+    clTarget: option ? option.dataset.cl : "",
+  };
+}
+function regionTarget() {
+  const meta = planMeta();
+  const region = $("region").value;
+  if (region === "CL") return {currency: "CLP", target: meta.clTarget};
+  if (region === "EG") return {currency: "EGP", target: meta.egTarget};
+  if (region === "US") return {currency: "USD", target: meta.usTarget};
+  return {currency: "PHP", target: meta.target};
+}
+function regionCurrency(refreshed) {
+  const code = String((refreshed && refreshed.currency) || "").trim().toUpperCase();
+  return code || regionTarget().currency;
+}
+function money(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return String(value ?? "");
+  return number.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+function paintPrice() {
+  const meta = planMeta();
+  const region = $("region").value;
+  if (region === "PH") {
+    $("price").textContent = `₱${money(meta.target)}`;
+    $("priceHint").textContent = `菲律宾低价区：含税挂牌约 ₱${money(meta.sticker)}，填俄勒冈免税地址后应回到 ₱${money(meta.target)}。`;
+  } else if (region === "CL") {
+    const clOpt = $("plan").selectedOptions && $("plan").selectedOptions[0];
+    const clPrice = String((clOpt && clOpt.dataset && clOpt.dataset.cl) || "");
+    $("price").textContent = clPrice ? `CLP ${money(clPrice)}` : "CLP（未配置）";
+    $("priceHint").textContent = clPrice
+      ? `智利区：全程智利出口，走 cslive；填俄勒冈免税地址后金额应回到 CLP ${money(clPrice)}（零小数币种）。`
+      : "智利区：该套餐还没配置价格，请联系管理员（目前只配了 Pro 5x）。";
+  } else if (region === "EG") {
+    $("price").textContent = `EGP ${money(meta.egTarget)}`;
+    $("priceHint").textContent = `埃及区：全程埃及出口；填俄勒冈免税地址后金额应回到 EGP ${money(meta.egTarget)}（允许极小幅浮动）。`;
+  } else {
+    $("price").textContent = `$${money(meta.usTarget)}`;
+    $("priceHint").textContent = "美国区：全程美国出口（含绑卡），走 cslive；填俄勒冈免税地址后金额应回到该值（允许极小幅浮动）。";
+  }
+}
+$("region").addEventListener("change", paintPrice);
+$("plan").addEventListener("change", paintPrice);
+paintPrice();
+
+function readCard() {
+  const number = $("card-number").value.replace(/\D/g, "");
+  const expiry = $("card-expiry").value.replace(/\D/g, "");
+  const cvc = $("card-cvc").value.replace(/\D/g, "");
+  let month = expiry.slice(0, 2);
+  let year = expiry.slice(2);
+  if (year.length === 2) year = "20" + year;
+  if (number.length < 12 || month.length !== 2 || year.length !== 4 || cvc.length < 3) {
+    throw new Error("CARD_FIELDS_INCOMPLETE");
+  }
+  return {number, exp_month: String(Number(month)), exp_year: year, cvc};
+}
+
+$("netcheck").addEventListener("click", async () => {
+  $("netcheck").disabled = true;
+  try {
+    const result = await connectivityCheck();
+    log(result);
+  } finally {
+    $("netcheck").disabled = false;
+  }
+});
+
+$("inspect").addEventListener("click", async () => {
+  $("inspect").disabled = true;
+  try {
+    const data = await api("/api/shop/inspect", {session: $("session").value.trim()});
+    const account = data.account || {};
+    $("account").innerHTML = `<b>${account.email || "未识别邮箱"}</b><br>当前套餐 ${account.plan || "unknown"}${account.expired ? " · Session 已过期" : ""}`;
+    log(`账户 ${account.email || "?"} · ${account.plan || "unknown"}`);
+  } catch (error) {
+    $("account").innerHTML = `<span class="error">${error.message}</span>`;
+    log(`查询失败 ${error.message}`);
+  } finally {
+    $("inspect").disabled = false;
+  }
+});
+
+const FIXED_BILLING = {
+  name: "Michael Jones",
+  address: {
+    country: "US",
+    line1: "15863 Bristlecone",
+    line2: "",
+    city: "La Pine",
+    state: "OR",
+    postal_code: "97739",
+  },
+};
+function billingDetails(fromServer) {
+  const source = fromServer && fromServer.address && fromServer.address.postal_code ? fromServer : FIXED_BILLING;
+  const address = source.address || FIXED_BILLING.address;
+  return {
+    name: $("holder").value.trim() || source.name || FIXED_BILLING.name,
+    email: source.email || undefined,
+    phone: source.phone || undefined,
+    address: {
+      country: address.country || "US",
+      line1: address.line1,
+      line2: address.line2 || undefined,
+      city: address.city,
+      state: address.state,
+      postal_code: address.postal_code,
+    },
+  };
+}
+async function waitProbe(probeId) {
+  for (let i = 0; i < 40; i++) {
+    const data = await api(`/api/shop/probe/${probeId}`);
+    const probe = data.probe || {};
+    log(`准备绑卡 ${probe.status || ""} ${probe.message || ""}`.trim());
+    const secret = probe.client_secret || (probe.session && probe.session.client_secret);
+    const key = probe.publishable_key || (probe.session && probe.session.publishable_key);
+    const billing = probe.billing_details || (probe.session && probe.session.billing_details);
+    if (secret && key) return {client_secret: secret, publishable_key: key, billing_details: billing};
+    if (["error", "failed"].includes(probe.status)) throw new Error(probe.error || probe.message || "SETUP_FAILED");
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  throw new Error("SETUP_TIMEOUT");
+}
+
+$("pay").addEventListener("click", async () => {
+  $("pay").disabled = true;
+  try {
+    const body = sessionBody();
+    if (!body.session) throw new Error("SESSION_REQUIRED");
+    if (body.region === "US") {
+      $("protocol").value = "cslive";
+      body.protocol = "cslive";
+    }
+    setStep(1, "run", "正在读 Session");
+    const inspected = await api("/api/shop/inspect", {session: body.session});
+    const account = inspected.account || {};
+    setStep(1, "done", `当前计划: ${account.plan || "unknown"}；邮箱: ${account.email || "未识别"}`);
+
+    // ---- 升级模式：账号已是 Plus/Pro，且目标是 Pro 5x / Pro 20x -> 走订阅升级（补差价），不是新建 Checkout ----
+    // 判定以后端为准（account.paid）：免费账号必须走"新开通"，只有已付费账号才补差价
+    // （上游对已付账号一律拒绝新建 Checkout）。拿不到后端字段时才退回字符串兜底。
+    const accountPlan = String(account.plan || "").toLowerCase();
+    const upgradeTarget = planMeta().key;
+    const serverSaysPaid = account.paid === true || account.upgrade_only_pro === true;
+    const fallbackPaid = /(^|[^a-z])(plus|pro|prolite|proplan)($|[^a-z])/.test(accountPlan);
+    const accountPaid = false;   // 操作员要求：取消预检 —— 选"新开通"就直接新开（拿 Checkout），不再自动转补差价
+    const isUpgradeTarget = upgradeTarget === "pro5x" || upgradeTarget === "pro20x";
+    log(`账号套餐 ${account.plan || "unknown"}（后端 paid=${account.paid}），目标 ${upgradeTarget} → ${accountPaid && isUpgradeTarget ? "补差价升级" : "新开通"}`);
+    if (accountPaid && isUpgradeTarget) {
+      setStepTitle(2, "计算升级差价");
+      setStepTitle(4, "切换默认卡");
+      setStepTitle(5, "提交升级");
+      setStep(2, "run", "正在计算补差价（全价 - 当前套餐剩余价值）");
+      const preview = await api("/api/shop/upgrade/preview", {session: body.session, plan: upgradeTarget, region: body.region});
+      setStep(2, "done", `补差价 ${preview.amount} ${preview.currency}（全价 ${preview.full_price}，当前套餐抵扣 ${preview.credit}）`);
+      log(`升级预览：目标 ${preview.plan_label || upgradeTarget}，全价 ${preview.full_price}，抵扣 ${preview.credit}，应付 ${preview.amount} ${preview.currency}`);
+      setStep(3, "run", "整包卡号交给 5443 绑卡（免税地址自动带）");
+      const upgradeCard = readCard();
+      const upgradeBound = await api("/api/shop/bind-card", {session: body.session, region: body.region, card: upgradeCard});
+      const upgradePm = upgradeBound.payment_method_id || "";
+      if (!upgradeBound.bind_ok || !upgradePm) throw new Error(upgradeBound.error || "BIND_FAILED");
+      setStep(3, "done", `绑卡成功 pm_ …${upgradePm.slice(-6)}`);
+      log(`5443 绑卡成功 ${upgradePm}`);
+      setStep(4, "run", "正在把新卡设为默认支付方式");
+      const upgradeStart = await api("/api/shop/upgrade/commit", {
+        session: body.session, plan: upgradeTarget, region: body.region,
+        payment_method_id: upgradePm, amount_minor: preview.amount_minor, device_id: preview.device_id,
+      });
+      const upgradeJob = upgradeStart.job || {};
+      if (!upgradeJob.id) throw new Error("UPGRADE_MISSING");
+      for (let i = 0; i < 200; i++) {
+        const current = await api(`/api/shop/jobs/${upgradeJob.id}`);
+        const item = current.job || {};
+        log(`${item.stage || ""} ${item.progress || 0}% ${item.message || ""}`.trim());
+        if (item.stage === "切换默认卡") setStep(4, "run", item.message || "切换默认卡");
+        if (item.stage === "确认 Checkout") {
+          setStep(4, "done", "默认卡已切到新卡");
+          setStep(5, "run", item.message || "提交升级");
+        }
+        if (item.stage === "回调验证") {
+          setStep(5, "done", `提交完成（差价 ${preview.amount} ${preview.currency}）`);
+          setStep(6, item.status === "ready" ? "done" : "run", item.message || "");
+          setStep(7, item.status === "ready" ? "done" : "run", "等待套餐状态刷新");
+        }
+        if (["ready", "error", "pending_verification"].includes(item.status)) {
+          if (item.status === "error") {
+            const stage = item.stage === "切换默认卡" ? 4 : 6;
+            setStep(stage, "fail", item.message || item.error);
+            if (item.result && item.result.pending_payment_intent_id) {
+              log(`可用 /api/shop/upgrade/cancel-pending 清理待处理 PI: ${item.result.pending_payment_intent_id}`);
+            }
+            break;
+          }
+          if (item.status === "ready") {
+            const plan = (item.result && item.result.subscription && item.result.subscription.plan) || "chatgptprolite";
+            setStep(6, "done", `差价已扣 ${preview.amount} ${preview.currency}`);
+            setStep(7, "done", `升级生效: ${plan}`);
+          } else {
+            setStep(7, "run", "已提交，套餐状态尚未刷新");
+          }
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+      return;
+    }
+
+    setStep(2, "run", `${REGION_LABELS[body.region] || body.region}出口创建 ${body.protocol} Checkout`);
+    const quote = await api("/api/shop/quote", body, 90000);
+    setStep(2, "done", `${quote.checkout_session_id} · 建单金额 ${quote.initial_amount ?? quote.amount ?? "未知"} ${quote.initial_currency || quote.currency || ""}`);
+    setStep(3, "run", "整包卡号交给 5443 绑卡");
+    const card = readCard();
+    const bound = await api("/api/shop/bind-card", {session: body.session, quote_id: quote.quote_id, card});
+    const paymentMethodId = bound.payment_method_id || "";
+    if (!bound.bind_ok || !paymentMethodId) throw new Error(bound.error || "BIND_FAILED");
+    setStep(3, "done", `绑卡成功 pm_ …${paymentMethodId.slice(-6)}`);
+    log(`5443 绑卡成功 ${paymentMethodId}`);
+    setStep(4, "run", `刷新 Checkout，核对目标金额 ${regionTarget().currency} ${money(regionTarget().target)}`);
+    const refreshed = await api("/api/shop/refresh", {quote_id: quote.quote_id, payment_method_id: paymentMethodId});
+    const after = `${refreshed.amount ?? "未知"} ${refreshed.currency || ""}`;
+    if (!refreshed.amount_ok) {
+      const diag = refreshed.amount_diag || {};
+      const detail = diag.message
+        || `刷新后是 ${after}，不等于目标 ${refreshed.target_amount ?? regionTarget().target} ${regionCurrency(refreshed)}`;
+      const fix = diag.suggested_target
+        ? `；建议价表改为 ${diag.suggested_target} ${regionCurrency(refreshed)}`
+        : "";
+      setStep(4, "fail", `${detail}${fix}，停止确认`);
+      log(`未放行确认。${detail}${fix}（原因 ${refreshed.reason || diag.reason || "未知"}）`);
+      if (Array.isArray(diag.candidates) && diag.candidates.length) {
+        log(`候选价格: ${diag.candidates.join(" / ")} ${refreshed.currency || ""}`);
+      }
+      return;
+    }
+    if (refreshed.card_tax_accepted) {
+      setStep(4, "done", `扣款金额: ${refreshed.charged_amount ?? refreshed.amount} ${regionCurrency(refreshed)}（含 ${refreshed.card_tax_percent ?? "?"}% 属地税 · ${planMeta().label}）`);
+      log(`注意：该卡含 ${refreshed.card_tax_percent}% 属地税，实际扣款 ${refreshed.charged_amount} ${regionCurrency(refreshed)}（目标价 ${refreshed.target_amount}）`);
+    } else {
+      setStep(4, "done", `扣款金额: ${refreshed.target_amount ?? regionTarget().target} ${regionCurrency(refreshed)}（${planMeta().label}）`);
+    }
+    setStep(5, "run", "确认 PaymentIntent");
+    const paid = await api("/api/shop/commit", {quote_id: quote.quote_id, payment_method_id: paymentMethodId});
+    const job = paid.job || {};
+    if (!job.id) throw new Error("COMMIT_MISSING");
+    let threeDsShown = false;
+    for (let i = 0; i < 400; i++) {
+      const current = await api(`/api/shop/jobs/${job.id}`);
+      const item = current.job || {};
+      log(`${item.stage || ""} ${item.progress || 0}% ${item.message || ""}`.trim());
+      if (item.stage === "确认 Checkout") setStep(5, "run", item.message || "提交中");
+      if (item.status === "captcha_required") {
+        setStep(5, "run", "需要完成人机验证（hCaptcha）");
+        const captchaInfo = (item.result && item.result.captcha) || {};
+        try {
+          sessionStorage.setItem("shop-captcha-job", JSON.stringify({
+            job_id: job.id, quote_id: quote.quote_id, sitekey: captchaInfo.sitekey || "",
+          }));
+        } catch (error) { /* 隐私模式下可能写不了，忽略 */ }
+        showCaptchaPanel(captchaInfo, job.id, quote.quote_id);
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        continue;
+      }
+      if (item.status === "pi_captcha_required") {
+        // approve 之后 Stripe 要求 PI 级人机验证。优先用 Stripe.js 官方 handleNextAction：
+        // challenge / rqdata / ekey 全由 Stripe 自己的前端处理（就是正常付款时那个弹窗）。
+        const piInfo = (item.result && item.result.pi_challenge) || {};
+        const piKey = String(piInfo.payment_intent_id || piInfo.sitekey || "");
+        if (!window.__piDiagLogged) {
+          window.__piDiagLogged = true;
+          log(`验证环境：Stripe.js ${typeof window.Stripe === "function" ? "已加载" : "未加载（可能被网络拦截）"
+            }｜hCaptcha ${typeof hcaptcha !== "undefined" ? "已加载" : "未加载"
+            }｜client_secret ${piInfo.stripe_client_secret ? "有" : "无"
+            }｜publishable_key ${piInfo.publishable_key ? "有" : "无"}`);
+        }
+        // 同一个 PI 最多试 3 次官方弹窗（避免用户关闭后卡死），超过才退回页面内验证框
+        window.__piStripeTries = window.__piStripeTries || {};
+        const stripeTries = Number(window.__piStripeTries[piKey] || 0);
+        let stripeHandled = false;
+        if (piInfo.stripe_client_secret && piInfo.publishable_key
+            && typeof window.Stripe === "function" && stripeTries < 3) {
+          stripeHandled = true;
+          window.__piStripeTries[piKey] = stripeTries + 1;
+          const _panel = $("captchaPanel");
+          if (_panel) _panel.hidden = true;   // 用官方弹窗时不显示我们自己的验证框（避免两个弹窗）
+          setStep(5, "run", "Stripe 验证：请在弹出的验证框完成验证");
+          try {
+            const stripeClient = window.Stripe(piInfo.publishable_key);
+            const handled = await stripeClient.handleNextAction({clientSecret: piInfo.stripe_client_secret});
+            const err = handled && handled.error;
+            const intent = handled && handled.paymentIntent;
+            log(`Stripe 验证结果：${err ? err.message : (intent && intent.status) || "ok"}`);
+            if (!err) {
+              await api("/api/shop/verify/pi-stripe-done", {job_id: job.id, quote_id: quote.quote_id});
+              await new Promise((resolve) => setTimeout(resolve, 1500));
+              continue;
+            }
+            log("Stripe 官方验证未通过，改用页面内验证框再试一次");
+            stripeHandled = false;
+          } catch (error) {
+            log(`Stripe.js 验证调用异常：${error.message}；改用页面内验证框`);
+            stripeHandled = false;
+          }
+        }
+        if (stripeHandled) {
+          // 官方弹窗还开着：等下一轮轮询，不再渲染自己的验证框
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          continue;
+        }
+        // 自建 hCaptcha 面板取不到 E1_ ekey（上游一律判 Captcha challenge failed），
+        // PI 这一步只走 Stripe 官方弹窗；官方脚本不可用就明确提示换网络，不再拿自建面板空转。
+        if (typeof window.Stripe !== "function") {
+          setStep(5, "fail", "需要 Stripe 官方验证，但 js.stripe.com 加载失败：请关掉广告拦截/换网络（或挂代理）后重新提交");
+        } else {
+          setStep(5, "run", `Stripe 验证进行中（第 ${Number((window.__piStripeTries || {})[piKey] || 0)} 次）：请在弹出的验证框完成验证`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        continue;
+      }
+      if (item.status === "payment_failed") {
+        const decline = (item.result && item.result.decline) || {};
+        setStep(5, "fail", item.message || `付款被拒绝：${decline.message || ""}`);
+        log(`银行拒付：${decline.message || ""}（${decline.code || ""}/${decline.decline_code || ""}）`);
+        return;
+      }
+      if (item.status === "verification_required") {
+        setStep(5, "run", "PaymentIntent 需在浏览器完成验证");
+        const threeDs = (item.result && item.result.three_ds) || {};
+        if (!threeDsShown && (threeDs.redirect_url || threeDs.client_secret)) {
+          threeDsShown = true;
+          showTdsPanel(threeDs, quote.quote_id, job.id);
+        }
+      } else if (threeDsShown) {
+        threeDsShown = false;
+        hideTdsPanel();
+      }
+      if (["ready", "error", "pending_verification"].includes(item.status)) {
+        const intent = (item.result && item.result.intent_status) || item.message || item.status;
+        if (item.status === "error") {
+          setStep(5, "fail", item.message || item.error);
+          break;
+        }
+        if (item.status === "pending_verification") {
+          setStep(5, "run", "付款结果尚未核实，请勿再次提交");
+          setStep(6, "run", item.message || "请先查账并联系管理员核实");
+          setStep(7, "run", "待人工核账，勿重复付款");
+          break;
+        }
+        setStep(5, "done", `PaymentIntent ${intent}`);
+        setStep(6, item.status === "ready" ? "done" : "run", `状态: ${intent}`);
+        const plan = item.result && item.result.subscription && item.result.subscription.plan;
+        setStep(7, item.status === "ready" ? "done" : "run", plan ? `订阅已生效: ${plan}` : "等待订阅回调");
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+  } catch (error) {
+    log(`失败 ${error.message}`);
+  } finally {
+    $("pay").disabled = false;
+  }
+});
+</script>
+
+<script>
+
+// ==== 页面加载时恢复"等待人机验证"的订单：刷新/换标签页后也能继续点 ====
+(function resumeCaptchaJob() {
+  function finish(reason) {
+    try { sessionStorage.removeItem("shop-captcha-job"); } catch (error) {}
+    const panel = $("captchaPanel");
+    if (panel) panel.hidden = true;
+    log(reason);
+  }
+  function watch(jobId, quoteId) {
+    let ticks = 0;
+    const timer = setInterval(async () => {
+      ticks += 1;
+      try {
+        const current = await api(`/api/shop/jobs/${jobId}`);
+        const item = current.job || {};
+        if (item.status !== "captcha_required") {
+          clearInterval(timer);
+          finish(`待验证订单已结束（${item.status || "unknown"}），请重新下单：${item.message || ""}`);
+        }
+      } catch (error) {
+        // 任务不在了（比如服务重启）：清掉暂存，提示重新下单
+        if (ticks >= 2) { clearInterval(timer); finish("该验证任务已过期（服务端已重启或订单已回收），请重新下单"); }
+      }
+    }, 5000);
+  }
+  function start(jobId, quoteId, sitekey) {
+    if (!jobId || !quoteId) return;
+    showCaptchaPanel({ sitekey: sitekey || "" }, jobId, quoteId);
+    log("检测到未完成的人机验证订单，已为你重新加载验证框");
+    watch(jobId, quoteId);
+  }
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem("shop-captcha-job") || "null"); } catch (error) { saved = null; }
+  if (saved && saved.job_id && saved.quote_id) { start(saved.job_id, saved.quote_id, saved.sitekey); return; }
+  // 本地没有记录（换浏览器/清了存储）：问服务端有没有等待验证的订单
+  api("/api/shop/captcha/pending")
+    .then((data) => {
+      const job = data && data.job;
+      if (job && job.id) start(job.id, job.quote_id, job.sitekey);
+    })
+    .catch(() => {});
+})();
+
+// 用户体系：顶栏显示登录状态；未登录的接口调用会被服务端拦成 401，交给 api() 跳登录页。
+(function () {
+  fetch("/api/shop/user/session", { credentials: "same-origin", cache: "no-store" })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (data) {
+      var tab = document.getElementById("authTab");
+      if (!tab) return;
+      if (data && data.ok && data.user) {
+        tab.setAttribute("href", "/console");
+        tab.textContent = "我的控制台 · 积分 " + (data.user.credits == null ? 0 : data.user.credits);
+      } else {
+        tab.setAttribute("href", "/login");
+        tab.textContent = "登录 / 注册";
+      }
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>

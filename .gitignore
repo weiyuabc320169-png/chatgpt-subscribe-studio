@@ -1,0 +1,36 @@
+# --- 敏感与本地文件（绝不提交）---
+.env
+.env.*
+!.env.example
+data/
+backups/
+*.key
+*.pem
+sentinel_assets/*.log
+
+# --- 运行时产物 ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.log
+*.out
+*.dump
+/tmp/
+
+# --- 编辑器 / 系统 ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- 手工备份 ---
+*.bak
+*.bak-*
+*.orig
+*.rej
+*.old
+*.tmp

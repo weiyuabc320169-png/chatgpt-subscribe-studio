@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的控制台 · AI 订阅开通</title>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --surface: #fff;
+  --text: #1c1c1c;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --accent: #1677ff;
+  --danger: #b42318;
+  --ok: #067647;
+  --warn: #b54708;
+  --radius: 6px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1100px; margin: 0 auto; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.bar h1 { margin: 0; font-size: 18px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tabs a.tab, .tabs button.tab {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line);
+  border-radius: 999px; background: #fff; color: #344054; font-size: 13px; font-weight: 650;
+  text-decoration: none; cursor: pointer; font-family: inherit;
+}
+.tabs a.tab:hover, .tabs button.tab:hover { border-color: rgba(22,119,255,.45); color: var(--accent); }
+.tabs a.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+main { max-width: 1100px; margin: 0 auto; padding: 22px 20px 70px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.stat span { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+.stat b { font-size: 26px; font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-top: 16px; }
+.card h2 { margin: 0 0 4px; font-size: 16px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+input { flex: 1 1 200px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; }
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22,119,255,.12); }
+button { padding: 10px 16px; border: 0; border-radius: var(--radius); background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+button.ghost { background: #fff; color: #344054; border: 1px solid var(--line); }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.msg { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius); font-size: 13px; display: none; }
+.msg.error { display: block; background: #fef3f2; color: var(--danger); }
+.msg.ok { display: block; background: #ecfdf3; color: var(--ok); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; white-space: nowrap; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+th { background: #f9fafb; color: var(--muted); font-weight: 650; }
+tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pos { color: var(--ok); font-weight: 650; }
+.neg { color: var(--danger); font-weight: 650; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); color: var(--muted); background: #f9fafb; }
+.pill.ok { background: #ecfdf3; color: var(--ok); border-color: transparent; }
+.pill.err { background: #fef3f2; color: var(--danger); border-color: transparent; }
+.pill.warn { background: #fffaeb; color: var(--warn); border-color: transparent; }
+.empty { padding: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+.sectionhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 22px 0 10px; }
+.sectionhead h2 { margin: 0; font-size: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>AI 订阅开通</h1>
+    <nav class="tabs">
+      <a class="tab" href="/">开通新套餐</a>
+      <a class="tab" href="/upgrade/">升级套餐 · 补差价</a>
+      <a class="tab active" href="/console">我的控制台</a>
+      <button class="tab" type="button" id="logout">退出登录</button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <div class="stat"><span>我的积分</span><b id="credits">—</b></div>
+    <div class="stat"><span>可支付次数（每次 <i id="cost">2</i> 分）</span><b id="times">—</b></div>
+    <div class="stat"><span>累计充值订单</span><b id="total">—</b></div>
+    <div class="stat"><span>累计成功 / 失败</span><b id="okfail">—</b></div>
+    <div class="stat"><span>累计已消耗 / 已退回</span><b id="spent">—</b></div>
+    <div class="stat"><span>累计兑换积分</span><b id="redeemed">—</b></div>
+    <div class="stat"><span>账号</span><b id="who" style="font-size:15px">—</b></div>
+  </div>
+
+  <div class="card">
+    <h2>卡密兑换积分</h2>
+    <p class="hint">输入卡密即可兑换积分，兑换后立刻可用于协议支付。</p>
+    <div class="row">
+      <input id="code" placeholder="输入卡密，例如 AKxxxxxxxxxxxxxxxx">
+      <button type="button" id="redeem">兑换</button>
+      <button type="button" class="ghost" id="refresh">刷新</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="sectionhead">
+    <h2>充值记录（每页最多 100 条）</h2>
+    <div class="row" aria-label="充值记录和积分流水分页">
+      <button type="button" class="ghost" id="history-prev" disabled>上一页</button>
+      <span class="hint" style="margin:0" id="history-page-info" aria-live="polite">—</span>
+      <button type="button" class="ghost" id="history-next" disabled>下一页</button>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>提交时间</th><th>类型</th><th>套餐</th><th>地区</th><th>协议</th><th>状态</th><th>说明</th><th>积分</th></tr>
+      </thead>
+      <tbody id="payments"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="sectionhead"><h2>积分流水（与充值记录共用分页）</h2><span class="hint" style="margin:0" id="updated"></span></div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>时间</th><th>类型</th><th>变动</th><th>余额</th><th>卡密 / 订单</th><th>说明</th></tr>
+      </thead>
+      <tbody id="ledger"><tr><td colspan="6" class="empty">加载中…</td></tr></tbody>
+    </table>
+  </div>
+</main>
+<script>
+(function () {
+  var msg = document.getElementById("msg");
+  var timer = null;
+  var historyOffset = 0;
+  var historyLimit = 100;
+
+  var REASON = { redeem_code: "卡密兑换", payment: "协议支付", payment_refund: "失败退回", admin_adjust: "管理员调整", register_bonus: "注册赠送" };
+  var STATUS = { running: "执行中", ready: "已完成", pending_verification: "待确认", verification_required: "等待验证", unknown: "状态未知", error: "已失败" };
+  var KIND = { "new": "开通新套餐", upgrade: "升级补差价" };
+
+  function mapped(map, value) {
+    var key = String(value == null ? "" : value);
+    if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+    return value == null || value === "" ? "—" : value;
+  }
+  function pill(status) {
+    var key = String(status == null ? "" : status);
+    var cls = key === "ready" ? "pill ok" : key === "error" ? "pill err" : "pill warn";
+    return '<span class="' + cls + '">' + esc(mapped(STATUS, status)) + "</span>";
+  }
+  function show(kind, text) { msg.className = "msg " + kind; msg.textContent = text; }
+  function esc(value) {
+    var text = String(value == null ? "" : value);
+    var entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" };
+    var result = "";
+    for (var i = 0; i < text.length; i++) {
+      var character = text.charAt(i);
+      result += entities[character] || character;
+    }
+    return result;
+  }
+
+  async function load() {
+    var response = await fetch("/api/shop/user/records?limit=" + historyLimit + "&offset=" + historyOffset,
+      { credentials: "same-origin", cache: "no-store" });
+    if (response.status === 401) { location.replace("/login?next=/console"); return; }
+    var data = await response.json().catch(function () { return {}; });
+    if (!response.ok || data.ok === false) { show("error", data.message || "读取记录失败"); return; }
+    var user = data.user || {};
+    var cost = data.credits_per_payment || 2;
+    document.getElementById("credits").textContent = user.credits == null ? "—" : user.credits;
+    document.getElementById("times").textContent = Math.floor((user.credits || 0) / cost);
+    document.getElementById("cost").textContent = cost;
+    document.getElementById("who").textContent = user.email || "—";
+    var summary = data.summary || {};
+    var totals = data.totals || {};
+    document.getElementById("total").textContent = totals.task_count == null ? "—" : totals.task_count;
+    document.getElementById("okfail").textContent = (summary.success || 0) + " / " + (summary.failed || 0);
+    document.getElementById("spent").textContent = (totals.charged == null ? "—" : totals.charged) + " / " + (totals.refunded == null ? "—" : totals.refunded);
+    document.getElementById("redeemed").textContent = totals.redeemed == null ? "—" : totals.redeemed;
+    var page = data.page || {};
+    var totalPayments = Number(page.total_payments) || 0;
+    var totalLedger = Number(page.total_ledger) || 0;
+    document.getElementById("history-prev").disabled = historyOffset === 0;
+    document.getElementById("history-next").disabled = historyOffset + historyLimit >= Math.max(totalPayments, totalLedger);
+    document.getElementById("history-page-info").textContent = "充值 " + totalPayments + " 笔 · 流水 " + totalLedger + " 条 · 第 " + (Math.floor(historyOffset / historyLimit) + 1) + " 页";
+    document.getElementById("updated").textContent = "更新于 " + new Date().toLocaleTimeString();
+
+    var payments = data.payments || [];
+    document.getElementById("payments").innerHTML = payments.length ? payments.map(function (item) {
+      var credits = (item.credits_charged || 0) ? '<span class="neg">-' + esc(item.credits_charged) + "</span>" : "—";
+      if (item.refunded_at) credits += ' <span class="pos">+' + esc(item.credits_charged || 0) + "</span>";
+      var amount = item.amount_minor ? "（" + item.amount_minor + " " + (item.currency || "") + "）" : "";
+      return "<tr><td>" + esc(item.created_at) + "</td><td>" + esc(mapped(KIND, item.kind)) + "</td><td>" + esc(item.plan || "—") +
+        "</td><td>" + esc(item.region || "—") + "</td><td>" + esc(item.protocol || "—") + "</td><td>" + pill(item.status) +
+        "</td><td>" + esc((item.message || "—") + amount) + "</td><td class='num'>" + credits + "</td></tr>";
+    }).join("") : '<tr><td colspan="8" class="empty">还没有通过本账户提交的充值记录</td></tr>';
+
+    var ledger = data.ledger || [];
+    document.getElementById("ledger").innerHTML = ledger.length ? ledger.map(function (item) {
+      var cls = (item.delta || 0) >= 0 ? "pos" : "neg";
+      var sign = (item.delta || 0) >= 0 ? "+" : "";
+      return "<tr><td>" + esc(item.created_at) + "</td><td>" + esc(mapped(REASON, item.reason)) + "</td><td class='num'><span class='" + cls + "'>" +
+        esc(sign + (item.delta == null ? "" : item.delta)) + "</span></td><td class='num'>" + esc(item.balance_after) + "</td><td>" + esc(item.code || item.job_id || "—") +
+        "</td><td>" + esc(item.note || "—") + "</td></tr>";
+    }).join("") : '<tr><td colspan="6" class="empty">还没有积分流水</td></tr>';
+
+    var running = payments.some(function (item) { return ["running", "pending_verification", "verification_required"].indexOf(item.status) >= 0; });
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (running) timer = setTimeout(load, 8000);
+  }
+
+  document.getElementById("redeem").addEventListener("click", async function () {
+    var code = document.getElementById("code").value.trim();
+    if (!code) { show("error", "请输入卡密"); return; }
+    this.disabled = true;
+    show("ok", "正在兑换…");
+    try {
+      var response = await fetch("/api/shop/user/redeem", {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+        body: JSON.stringify({ code: code })
+      });
+      var data = await response.json().catch(function () { return {}; });
+      if (!response.ok || data.ok === false) { show("error", data.message || data.error || "兑换失败"); }
+      else { show("ok", "兑换成功：+" + data.added + " 积分，当前 " + data.balance + " 积分"); document.getElementById("code").value = ""; await load(); }
+    } catch (error) { show("error", "网络连接失败，请稍后重试"); }
+    this.disabled = false;
+  });
+
+  document.getElementById("refresh").addEventListener("click", function () { load(); });
+  document.getElementById("history-prev").addEventListener("click", function () {
+    historyOffset = Math.max(0, historyOffset - historyLimit);
+    load().catch(function () { show("error", "读取较早记录失败，请重试"); });
+  });
+  document.getElementById("history-next").addEventListener("click", function () {
+    historyOffset += historyLimit;
+    load().catch(function () { show("error", "读取较早记录失败，请重试"); });
+  });
+  document.getElementById("logout").addEventListener("click", async function () {
+    try { await fetch("/api/shop/user/logout", { method: "POST", credentials: "same-origin" }); } catch (error) {}
+    location.replace("/login");
+  });
+
+  load().catch(function () { show("error", "网络连接失败，请刷新重试"); });
+})();
+</script>
+</body>
+</html>

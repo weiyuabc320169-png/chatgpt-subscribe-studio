@@ -1,0 +1,6 @@
+Flask>=3.0,<4
+certifi>=2024.12.14
+curl_cffi>=0.16,<1
+gunicorn>=23,<24
+PySocks>=1.7.1,<2
+requests>=2.32,<3

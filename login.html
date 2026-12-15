@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · AI 订阅开通</title>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --surface: #fff;
+  --text: #1c1c1c;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --accent: #1677ff;
+  --danger: #b42318;
+  --ok: #067647;
+  --warn: #b54708;
+  --radius: 6px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 960px; margin: 0 auto; padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.bar h1 { margin: 0; font-size: 18px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs a.tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; color: #344054; font-size: 13px; font-weight: 650; text-decoration: none;
+}
+.tabs a.tab:hover { border-color: rgba(22,119,255,.45); color: var(--accent); }
+.tabs a.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+main { max-width: 960px; margin: 0 auto; padding: 22px 20px 60px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; max-width: 460px; margin: 0 auto; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+h2 { margin: 0 0 4px; font-size: 17px; }
+.hint { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius);
+  font: inherit; background: #fff; color: var(--text);
+}
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22,119,255,.12); }
+button {
+  width: 100%; margin-top: 18px; padding: 11px 14px; border: 0; border-radius: var(--radius);
+  background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: not-allowed; }
+.switch { display: flex; gap: 6px; margin-bottom: 6px; }
+.switch button { width: auto; margin: 0; padding: 7px 16px; background: #fff; color: #344054; border: 1px solid var(--line); font-weight: 650; }
+.switch button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.msg { margin-top: 14px; padding: 10px 12px; border-radius: var(--radius); font-size: 13px; display: none; }
+.msg.error { display: block; background: #fef3f2; color: var(--danger); }
+.msg.ok { display: block; background: #ecfdf3; color: var(--ok); }
+.foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 16px; }
+.foot a { color: var(--accent); text-decoration: none; }
+.rules { margin: 18px 0 0; padding: 12px 14px; background: #f9fafb; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>AI 订阅开通</h1>
+    <nav class="tabs">
+      <a class="tab" href="/">开通新套餐</a>
+      <a class="tab" href="/upgrade/">升级套餐 · 补差价</a>
+      <a class="tab" href="/console">我的控制台</a>
+      <a class="tab active" href="/login">登录 / 注册</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="switch">
+      <button type="button" id="tabLogin" class="active">登录</button>
+      <button type="button" id="tabRegister">注册</button>
+    </div>
+    <h2 id="title">登录你的账户</h2>
+    <p class="hint" id="subtitle">登录后才能提交协议支付；每次支付消耗 <b id="cost">2</b> 积分。确认未付款的失败会退回，结果未知须先核账。</p>
+
+    <form id="form">
+      <label for="email">邮箱</label>
+      <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+      <label for="password">密码</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="至少 8 位" required>
+      <div id="confirmWrap" style="display:none">
+        <label for="confirm">确认密码</label>
+        <input id="confirm" type="password" autocomplete="new-password" placeholder="再次输入密码">
+      </div>
+      <button type="submit" id="submit">登录</button>
+    </form>
+    <div class="msg" id="msg"></div>
+    <div class="rules">
+      新用户？先注册，然后到「我的控制台」用卡密兑换积分；每次协议支付固定消耗 <b id="cost2">2</b> 积分，
+      若付款结果不确定，请先查账并联系管理员，切勿直接重新付款。
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var mode = "login";
+  function safeNextPath(value) {
+    function hasForbiddenCharacters(path) {
+      for (var i = 0; i < path.length; i++) {
+        var code = path.charCodeAt(i);
+        if (code === 92 || code <= 31 || (code >= 127 && code <= 159)) return true;
+      }
+      return false;
+    }
+    function invalidPath(path) {
+      return path.charAt(0) !== "/" || path.slice(0, 2) === "//" || hasForbiddenCharacters(path);
+    }
+    function decodePercentBytes(text) {
+      var result = "";
+      for (var i = 0; i < text.length; i++) {
+        if (text.charAt(i) === "%" && i + 2 < text.length) {
+          var high = parseInt(text.charAt(i + 1), 16);
+          var low = parseInt(text.charAt(i + 2), 16);
+          if (!isNaN(high) && !isNaN(low)) {
+            result += String.fromCharCode(high * 16 + low);
+            i += 2;
+            continue;
+          }
+        }
+        result += text.charAt(i);
+      }
+      return result;
+    }
+    if (typeof value !== "string" || value.length === 0 || value.length > 2048 || invalidPath(value)) return "/";
+    var decoded = value;
+    for (var depth = 0; depth <= value.length; depth++) {
+      if (invalidPath(decoded)) return "/";
+      var next = decodePercentBytes(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    }
+    if (invalidPath(decoded)) return "/";
+    try {
+      var destination = new URL(value, window.location.origin);
+      if (destination.origin !== window.location.origin) return "/";
+    } catch (error) {
+      return "/";
+    }
+    return value;
+  }
+  var next = "/";
+  var params = new URLSearchParams(location.search);
+  var target = params.get("next") || "";
+  next = safeNextPath(target);
+  var msg = document.getElementById("msg");
+  var submitBtn = document.getElementById("submit");
+  var busy = false;
+
+  document.querySelectorAll(".tabs a").forEach(function (a) {
+    if (a.getAttribute("href") === "/console") a.classList.remove("active");
+  });
+
+  function setMode(value) {
+    mode = value;
+    document.getElementById("tabLogin").classList.toggle("active", value === "login");
+    document.getElementById("tabRegister").classList.toggle("active", value === "register");
+    document.getElementById("title").textContent = value === "login" ? "登录你的账户" : "注册新账户";
+    document.getElementById("confirmWrap").style.display = value === "register" ? "block" : "none";
+    document.getElementById("password").setAttribute("autocomplete", value === "login" ? "current-password" : "new-password");
+    submitBtn.textContent = value === "login" ? "登录" : "注册并登录";
+    msg.className = "msg";
+    msg.textContent = "";
+  }
+  function show(kind, text) {
+    msg.className = "msg " + kind;
+    msg.textContent = text;
+  }
+  document.getElementById("tabLogin").addEventListener("click", function () { setMode("login"); });
+  document.getElementById("tabRegister").addEventListener("click", function () { setMode("register"); });
+
+  fetch("/api/shop/user/session", { credentials: "same-origin" })
+    .then(function (r) { if (r.ok) location.replace(next); })
+    .catch(function () {});
+
+  document.getElementById("form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (busy) return;
+    var email = document.getElementById("email").value.trim();
+    var password = document.getElementById("password").value;
+    var confirm = document.getElementById("confirm").value;
+    if (!email || !password) { show("error", "请输入邮箱和密码"); return; }
+    if (mode === "register") {
+      if (password.length < 8) { show("error", "密码至少 8 位"); return; }
+      if (password !== confirm) { show("error", "两次输入的密码不一致"); return; }
+    }
+    busy = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "处理中…";
+    try {
+      var response = await fetch(mode === "register" ? "/api/shop/user/register" : "/api/shop/user/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ email: email, password: password })
+      });
+      var data = await response.json().catch(function () { return {}; });
+      if (!response.ok || data.ok === false) {
+        show("error", data.message || data.error || "操作失败，请稍后重试");
+        busy = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = mode === "login" ? "登录" : "注册并登录";
+        return;
+      }
+      show("ok", mode === "register" ? "注册成功，正在进入…" : "登录成功，正在跳转…");
+      location.replace(next);
+    } catch (error) {
+      show("error", "网络连接失败，请检查网络后重试");
+      busy = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = mode === "login" ? "登录" : "注册并登录";
+    }
+  });
+
+  setMode(params.get("mode") === "register" ? "register" : "login");
+})();
+</script>
+</body>
+</html>
