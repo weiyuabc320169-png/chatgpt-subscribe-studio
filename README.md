@@ -155,6 +155,7 @@ nginx 把 `:443` 反代到店铺端口、`:5443` 反代到绑卡端口（示例�
 |---|---|---|
 | `PORT` | ✅ | 本实例监听端口（店铺 5088 / 绑卡 5444 等） |
 | `FLASK_SECRET_KEY` | ✅ | 会话签名密钥，务必随机生成且不要提交仓库 |
+| `SHOP_ADMIN_PASSWORD` | ✅（推荐） | 管理台 `/admin` 口令。留空则读取 `data/admin_password.txt`，首次启动随机生成并写入该文件 |
 | `CLIPROXY_USERNAME` / `CLIPROXY_PASSWORD` | ✅ | 出口代理凭据（用户名通常带地区路由段，如 `...-region-CL-sid-xxxx-t-10`） |
 | `CLIPROXY_HOST_PH` / `_EG` / `_CL` / `_US` | ✅ | 各地区代理网关；留空回落到代码默认网关 |
 | `CARD_BIND_ORIGIN` | ✅ | 绑卡服务地址。HTTPS 需有效证书；**仅回环地址可用 HTTP**（如 `http://127.0.0.1:5444`） |
@@ -203,6 +204,31 @@ nginx 把 `:443` 反代到店铺端口、`:5443` 反代到绑卡端口（示例�
 |---|---|---|---|
 | `cslive` | Stripe 托管结账 | `cs_live_*`，`payment_pages/{cs}/init|confirm`、`approve` | 默认通道（CL/EG/US 等） |
 | `oaics` | 自定义结账（Elements + ConfirmationToken） | `oaics_*`，`/payments/checkout/taxes`、`/v1/confirmation_tokens`、`/payments/checkout/confirm` | 菲律宾（PH）等低价区 |
+
+### 7.4 管理台与管理员密码
+
+管理台路径：`/admin`（用户侧登录页 `/login`）。
+
+**本仓库不含任何默认管理员口令**，也没有硬编码密码。口令按以下优先级解析：
+
+1. 环境变量 `SHOP_ADMIN_PASSWORD`（推荐，生产环境务必显式设置）；
+2. 文件 `data/admin_password.txt`（权限 600）；
+3. 以上都没有时，**首次启动随机生成** `secrets.token_urlsafe(12)` 并写入 `data/admin_password.txt`。
+
+查看自动生成的口令：
+
+```bash
+cat data/admin_password.txt          # 首次启动后才会生成
+# 或显式指定（推荐）
+echo "SHOP_ADMIN_PASSWORD=$(python3 -c 'import secrets;print(secrets.token_urlsafe(18))')" >> .env
+systemctl restart protocol-shop
+```
+
+安全要点：
+
+- `data/` 已被 `.gitignore` 忽略，**切勿**把 `admin_password.txt`、`.env` 提交到仓库或打包分发；
+- 换口令只需改 `SHOP_ADMIN_PASSWORD` 后重启；清空该变量则回退到文件中的值；
+- 管理台会话用 `FLASK_SECRET_KEY` 签名，两者都应独立随机生成。
 
 ---
 
