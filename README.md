@@ -179,6 +179,21 @@ nginx 把 `:443` 反代到店铺端口、`:5443` 反代到绑卡端口（示例�
 
 ## 7. 使用指南
 
+### 7.0 前置：注册、登录与积分
+
+**开通必须登录**：所有 `/api/shop/*` 接口都要求登录态，未登录返回 `401 {"error": "LOGIN_REQUIRED"}`。首次使用先注册：
+
+1. 打开 `/login` → 注册（邮箱 + 密码），注册接口限流（同 IP 5 次/窗口）；
+2. 登录后进入店铺页，接口会返回 `credits_per_payment`（每次支付消耗的积分数）；
+3. **每次支付消耗积分**：默认 `SHOP_CREDITS_PER_PAYMENT=2`；积分不足时提交会被拒：
+   `{"error": "INSUFFICIENT_CREDITS", "message": "积分不足：本次支付需要 2 积分，当前 0 积分"}`；
+4. 积分来源：
+   - 管理台 `/admin` → **调分（adjust）** 给用户加积分；
+   - 管理台 `/admin` → **生成兑换码（create_codes）**，用户在页面兑换获得积分；
+5. 积分退还：支付被判定为**未付款**结案时，系统自动按 `payment_refund` 退还本次消耗的积分（不自动退分的情况见 §11 的 `PAYMENT_UNRESOLVED`）。
+
+> 未核实支付（`running / verification_required / pending_verification / unknown / pi_captcha_required / captcha_required`）会**锁定该账号**，阻止同一账号重复提交；管理员核对账单后在 `/admin` 里结案（已付款 / 未付款）。
+
 ### 7.1 店铺下单流程（7 步）
 
 1. **验证账号** — 粘贴 ChatGPT Session JSON（含 `accessToken` 与 `sessionToken`），解析账号邮箱、当前套餐与 `account_id`。
@@ -206,6 +221,8 @@ nginx 把 `:443` 反代到店铺端口、`:5443` 反代到绑卡端口（示例�
 | `oaics` | 自定义结账（Elements + ConfirmationToken） | `oaics_*`，`/payments/checkout/taxes`、`/v1/confirmation_tokens`、`/payments/checkout/confirm` | 菲律宾（PH）等低价区 |
 
 ### 7.4 管理台与管理员密码
+
+管理台 `/admin` 提供：用户列表与积分调整（`adjust`）、启停（`status`）、改密（`password`）、备注（`note`）、兑换码生成/停用（`create_codes` / `disable_code`）、**支付结案**（`resolve_payment`：已付款 / 未付款，未付款自动退分）。
 
 管理台路径：`/admin`（用户侧登录页 `/login`）。
 
